@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-kicker">今天吃什么</view>
+    <view class="hero-title">先把后端连上</view>
+    <view class="hero-sub">点下面按钮，应返回 fandazi backend is running</view>
+  </view>
+
+  <view class="card">
+    <view class="result">{{helloText}}</view>
+    <button class="btn-primary" bindtap="onPing">测试后端连通</button>
+  </view>
+
+  <view class="card" bindtap="goSpin">
+    <view class="item-title">随机转盘</view>
+    <view class="muted">组员2 · 第 1 周亮点</view>
+  </view>
+  <view class="card" bindtap="goParty">
+    <view class="item-title">约饭局</view>
+    <view class="muted">组员3 · 第 2 周核心流程</view>
+  </view>
+  <view class="card" bindtap="goProfile">
+    <view class="item-title">账户与口味</view>
+    <view class="muted">组员1 · 登录、认证、标签</view>
+  </view>
+</view>

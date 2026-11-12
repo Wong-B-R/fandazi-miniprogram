@@ -1,0 +1,9 @@
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 12rpx;
+}
+
+.btn-primary {
+  margin-top: 32rpx;
+}

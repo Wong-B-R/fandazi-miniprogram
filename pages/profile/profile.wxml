@@ -1,0 +1,21 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-kicker">组员1</view>
+    <view class="hero-title">个人中心</view>
+    <view class="hero-sub">首次登录填写昵称、学院、年级；口味 1～5 个。</view>
+  </view>
+
+  <view class="card">
+    <view class="row">昵称　{{nickname}}</view>
+    <view class="row">学院　{{college}}</view>
+    <view class="row">年级　{{grade}}</view>
+    <view class="row">认证　{{verified ? '已认证' : '未认证'}}</view>
+  </view>
+
+  <view class="card">
+    <view class="item-title">口味标签</view>
+    <view>
+      <text class="tag" wx:for="{{tastes}}" wx:key="*this">{{item}}</text>
+    </view>
+  </view>
+</view>

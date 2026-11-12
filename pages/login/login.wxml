@@ -1,0 +1,13 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-kicker">FANDAZI</view>
+    <view class="hero-title">饭搭子</view>
+    <view class="hero-sub">帮深大学生决定吃什么，找到一起吃饭的人。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">微信一键登录</view>
+    <view class="muted">组员1：接 wx.login，把 code 发给 POST /api/auth/wx-login</view>
+    <button class="btn-primary" bindtap="onLogin">微信一键登录</button>
+  </view>
+</view>

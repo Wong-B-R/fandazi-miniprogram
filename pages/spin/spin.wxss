@@ -1,0 +1,23 @@
+.wheel {
+  height: 420rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wheel-inner {
+  width: 280rpx;
+  height: 280rpx;
+  border-radius: 50%;
+  background: #e85d3a;
+  color: #fff;
+  font-size: 80rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-primary {
+  margin-top: 8rpx;
+}

@@ -1,0 +1,9 @@
+.row {
+  padding: 12rpx 0;
+}
+
+.item-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}

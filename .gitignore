@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+project.private.config.json
+node_modules/
+miniprogram_npm/
+.idea/
+.vscode/
+*.iml

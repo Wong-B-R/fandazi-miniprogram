@@ -1,0 +1,14 @@
+.result {
+  min-height: 80rpx;
+  margin-bottom: 24rpx;
+  color: #3d6b4f;
+}
+
+.item-title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.btn-primary {
+  margin-top: 8rpx;
+}

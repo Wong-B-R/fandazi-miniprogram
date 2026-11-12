@@ -1,0 +1,50 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login",
+    "pages/spin/spin",
+    "pages/party/party",
+    "pages/profile/profile"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#E85D3A",
+    "navigationBarTitleText": "饭搭子",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#FFF7F2",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#9A9A9A",
+    "selectedColor": "#E85D3A",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/spin/spin",
+        "text": "转盘",
+        "iconPath": "assets/tab/spin.png",
+        "selectedIconPath": "assets/tab/spin-active.png"
+      },
+      {
+        "pagePath": "pages/party/party",
+        "text": "饭局",
+        "iconPath": "assets/tab/party.png",
+        "selectedIconPath": "assets/tab/party-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/tab/me.png",
+        "selectedIconPath": "assets/tab/me-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
