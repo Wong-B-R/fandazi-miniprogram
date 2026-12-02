@@ -1,0 +1,10 @@
+<view class="tabbar safe-bottom">
+  <view class="tab {{active === 'list' ? 'active' : ''}}" data-tab="list" bindtap="onTap">
+    <image class="tab-icon" src="{{active === 'list' ? '/assets/icons/tab_bowl_active.png' : '/assets/icons/tab_bowl.png'}}" mode="aspectFit" />
+    <text>饭局</text>
+  </view>
+  <view class="tab {{active === 'mine' ? 'active' : ''}}" data-tab="mine" bindtap="onTap">
+    <image class="tab-icon" src="{{active === 'mine' ? '/assets/icons/tab_user_active.png' : '/assets/icons/tab_user.png'}}" mode="aspectFit" />
+    <text>我的</text>
+  </view>
+</view>

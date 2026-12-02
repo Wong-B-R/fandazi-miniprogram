@@ -1,0 +1,38 @@
+<view class="page my-page">
+  <view class="hero compact-hero">
+    <text class="hero-title">我的饭局</text>
+    <text class="hero-desc">管理接下来的安排，也保留每一次约饭记录。</text>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{activeTab === 'created' ? 'active' : ''}}" data-tab="created" bindtap="switchTab">我发起的<text wx:if="{{created.initialized}}" class="tab-count">{{created.total}}</text></view>
+    <view class="tab {{activeTab === 'joined' ? 'active' : ''}}" data-tab="joined" bindtap="switchTab">我参加的<text wx:if="{{joined.initialized}}" class="tab-count">{{joined.total}}</text></view>
+  </view>
+
+  <view wx:if="{{activeTab === 'joined'}}" class="filter-row">
+    <view><text class="filter-title">参加记录</text><text class="filter-desc">默认保留已退出、已取消和已结束记录</text></view>
+    <view class="switch-label"><text>只看当前参加</text><switch checked="{{currentOnly}}" color="#008879" bindchange="onCurrentOnlyChange" /></view>
+  </view>
+
+  <block wx:if="{{activeTab === 'created'}}">
+    <view wx:if="{{created.loading && !created.initialized}}" class="card state"><text class="state-title">正在加载我发起的饭局…</text></view>
+    <view wx:elif="{{created.error && !created.list.length}}" class="card state"><text class="state-title">列表加载失败</text><text class="state-desc">{{created.error}}</text><button class="btn-secondary" bindtap="retryCurrent">重试</button></view>
+    <view wx:elif="{{!created.list.length}}" class="card state empty-state"><view class="empty-icon">＋</view><text class="state-title">还没有发起过饭局</text><text class="state-desc">选一个食堂和时间，邀请同学一起吃饭吧。</text><button class="btn-primary empty-action" bindtap="goCreate">发起饭局</button></view>
+    <block wx:else>
+      <view wx:if="{{created.error}}" class="inline-error">{{created.error}}<text bindtap="retryCurrent">点击重试</text></view>
+      <party-card wx:for="{{created.list}}" wx:key="id" party="{{item}}" tab="created" busy="{{operatingId == item.id}}" bind:detail="openDetail" bind:cancel="requestCancel" />
+      <view class="list-footer">{{created.loading ? '正在加载更多…' : (created.hasMore ? '上拉加载更多' : '已显示全部 ' + created.total + ' 条记录')}}</view>
+    </block>
+  </block>
+
+  <block wx:else>
+    <view wx:if="{{joined.loading && !joined.initialized}}" class="card state"><text class="state-title">正在加载我参加的饭局…</text></view>
+    <view wx:elif="{{joined.error && !joined.list.length}}" class="card state"><text class="state-title">列表加载失败</text><text class="state-desc">{{joined.error}}</text><button class="btn-secondary" bindtap="retryCurrent">重试</button></view>
+    <view wx:elif="{{!joined.list.length}}" class="card state empty-state"><view class="empty-icon history">□</view><text class="state-title">{{currentOnly ? '当前没有正在参加的饭局' : '还没有参加记录'}}</text><text class="state-desc">{{currentOnly ? '关闭“只看当前参加”，可以查看已退出、已取消和已结束的历史。' : '加入饭局后，当前安排与参加历史都会在这里显示。'}}</text><button wx:if="{{currentOnly}}" class="btn-secondary empty-action" bindtap="retryCurrent">刷新列表</button></view>
+    <block wx:else>
+      <view wx:if="{{joined.error}}" class="inline-error">{{joined.error}}<text bindtap="retryCurrent">点击重试</text></view>
+      <party-card wx:for="{{joined.list}}" wx:key="id" party="{{item}}" tab="joined" busy="{{operatingId == item.id}}" bind:detail="openDetail" bind:exit="requestExit" />
+      <view class="list-footer">{{joined.loading ? '正在加载更多…' : (joined.hasMore ? '上拉加载更多' : '已显示全部 ' + joined.total + ' 条记录')}}</view>
+    </block>
+  </block>
+</view>

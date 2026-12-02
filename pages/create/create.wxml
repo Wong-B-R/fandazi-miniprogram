@@ -1,0 +1,82 @@
+<view class="page create-page">
+  <view class="hero">
+    <text class="hero-kicker">一起吃饭，认识新同学</text>
+    <text class="hero-title">发起一场饭局</text>
+    <text class="hero-desc">选好时间和地点，等饭搭子来加入。</text>
+  </view>
+
+  <view wx:if="{{loading && !session}}" class="card state">
+    <text class="state-title">正在检查账户状态…</text>
+  </view>
+  <view wx:elif="{{loadError}}" class="card state">
+    <text class="state-title">暂时无法进入发布流程</text>
+    <text class="state-desc">{{loadError}}</text>
+    <button class="btn-secondary" bindtap="loadPage">重新加载</button>
+  </view>
+  <block wx:else>
+    <view class="access-panel {{canPublish ? 'success' : 'warning'}}">
+      <block wx:if="{{canPublish}}">深圳大学身份已认证，账户状态正常，可以发布饭局。</block>
+      <block wx:else>
+        <view>{{!session.loggedIn ? '请先登录后再发起饭局。' : (!session.verified ? '尚未通过深圳大学身份认证，认证后才能发布。' : '当前账户状态异常，暂不能发布饭局。')}}</view>
+        <button class="access-action" bindtap="goAccount">前往“我的”查看账户状态 ›</button>
+      </block>
+    </view>
+
+    <view class="card form-card">
+      <view class="section-heading"><text class="section-number">01</text><text>约饭安排</text></view>
+      <text class="field-label"><text class="required">*</text>约饭时间</text>
+      <view class="date-row {{errors.mealTime ? 'has-error' : ''}}">
+        <picker mode="date" value="{{mealDate}}" start="{{minDate}}" disabled="{{!canPublish || submitting}}" bindchange="onDateChange">
+          <view class="picker-field {{mealDate ? '' : 'placeholder'}}">{{mealDate || '选择日期'}}<text class="picker-arrow">›</text></view>
+        </picker>
+        <picker mode="time" value="{{mealTime}}" disabled="{{!canPublish || submitting}}" bindchange="onTimeChange">
+          <view class="picker-field {{mealTime ? '' : 'placeholder'}}">{{mealTime || '选择时间'}}<text class="picker-arrow">›</text></view>
+        </picker>
+      </view>
+      <text wx:if="{{errors.mealTime}}" class="field-error">{{errors.mealTime}}</text>
+
+      <text class="field-label"><text class="required">*</text>食堂</text>
+      <picker range="{{canteens}}" range-key="name" value="{{canteenIndex}}" disabled="{{!canPublish || submitting}}" bindchange="onCanteenChange">
+        <view class="single-picker {{errors.canteenId ? 'has-error' : ''}} {{canteenIndex >= 0 ? '' : 'placeholder'}}">
+          <text>{{canteenIndex >= 0 ? canteens[canteenIndex].name : '请选择约饭食堂'}}</text><text class="picker-arrow">›</text>
+        </view>
+      </picker>
+      <text wx:if="{{errors.canteenId}}" class="field-error">{{errors.canteenId}}</text>
+
+      <text class="field-label"><text class="required">*</text>窗口或店铺</text>
+      <input class="text-input {{errors.windowName ? 'has-error' : ''}}" value="{{windowName}}" maxlength="60" disabled="{{!canPublish || submitting}}" placeholder="例如：一楼粤菜窗口" placeholder-class="input-placeholder" bindinput="onWindowInput" />
+      <text wx:if="{{errors.windowName}}" class="field-error">{{errors.windowName}}</text>
+
+      <view class="form-divider"></view>
+      <view class="section-heading"><text class="section-number">02</text><text>人数与付款</text></view>
+      <text class="field-label"><text class="required">*</text>人数上限（含发起人）</text>
+      <view class="count-row">
+        <view><text class="count-title">这场饭局最多几人？</text><text class="count-hint">可设置 2～6 人</text></view>
+        <view class="stepper">
+          <button class="step-btn" disabled="{{!canPublish || submitting || maxCount <= 2}}" data-delta="-1" bindtap="changeCount">−</button>
+          <text class="count-value">{{maxCount}}</text>
+          <button class="step-btn plus" disabled="{{!canPublish || submitting || maxCount >= 6}}" data-delta="1" bindtap="changeCount">＋</button>
+        </view>
+      </view>
+      <text wx:if="{{errors.maxCount}}" class="field-error">{{errors.maxCount}}</text>
+
+      <text class="field-label"><text class="required">*</text>付款方式</text>
+      <view class="pay-grid">
+        <view wx:for="{{payTypes}}" wx:key="value" class="pay-option {{payType === item.value ? 'selected' : ''}}" data-value="{{item.value}}" bindtap="selectPayType">
+          <text class="pay-label">{{item.label}}</text><text class="pay-desc">{{item.desc}}</text>
+        </view>
+      </view>
+      <text wx:if="{{errors.payType}}" class="field-error">{{errors.payType}}</text>
+
+      <text class="field-label">备注 <text class="optional">选填</text></text>
+      <view class="textarea-wrap">
+        <textarea value="{{remark}}" maxlength="255" disabled="{{!canPublish || submitting}}" placeholder="口味偏好、集合地点或其他想告诉饭搭子的话" placeholder-class="input-placeholder" bindinput="onRemarkInput"></textarea>
+        <text class="word-count">{{remark.length}}/255</text>
+      </view>
+      <text wx:if="{{errors.remark}}" class="field-error">{{errors.remark}}</text>
+      <view wx:if="{{formError}}" class="form-error">{{formError}}</view>
+      <button class="btn-primary submit-btn" loading="{{submitting}}" disabled="{{!canPublish || submitting}}" bindtap="submit">{{submitting ? '正在发布…' : '发布饭局'}}</button>
+      <view class="publish-note">发布后将自动成为成员，饭局进入“报名中”状态。</view>
+    </view>
+  </block>
+</view>

@@ -1,8 +1,11 @@
 .DS_Store
-Thumbs.db
 project.private.config.json
 node_modules/
 miniprogram_npm/
+*.log
+
+Thumbs.db
 .idea/
 .vscode/
 *.iml
+.test-output/

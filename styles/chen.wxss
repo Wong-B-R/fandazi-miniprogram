@@ -1,0 +1,78 @@
+page {
+  min-height: 100%;
+  background: #F4F8F7;
+  color: #183D38;
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+}
+
+view, text, button, input, textarea, picker, switch, scroll-view { box-sizing: border-box; }
+button { font: inherit; }
+button::after { border: 0; }
+
+.page {
+  min-height: 100vh;
+  padding: 20rpx 32rpx calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.hero { padding: 16rpx 4rpx 30rpx; }
+.hero-title { display: block; font-size: 44rpx; line-height: 1.35; font-weight: 700; }
+.hero-desc { display: block; margin-top: 12rpx; color: #71837F; font-size: 25rpx; line-height: 1.6; }
+
+.card {
+  background: #FFFFFF;
+  border-radius: 28rpx;
+  box-shadow: 0 4rpx 20rpx rgba(24, 61, 56, 0.05);
+}
+
+.btn-primary, .btn-secondary, .btn-danger {
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24rpx;
+  font-size: 29rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.btn-primary { background: #008879; color: #FFFFFF; }
+.btn-secondary { background: #FFFFFF; color: #008879; border: 2rpx solid #008879; }
+.btn-danger { background: #BC5145; color: #FFFFFF; }
+.btn-primary[disabled], .btn-secondary[disabled], .btn-danger[disabled] { opacity: 0.5; }
+.btn-ghost { background: #F4F8F7; color: #183D38; }
+
+.state {
+  min-height: 360rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20rpx;
+  text-align: center;
+  color: #71837F;
+}
+.state-title { color: #183D38; font-size: 32rpx; font-weight: 600; }
+.state-desc { max-width: 560rpx; font-size: 25rpx; line-height: 1.7; }
+.state .btn-secondary { min-width: 240rpx; padding: 0 32rpx; }
+
+.access-panel {
+  margin-bottom: 28rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 22rpx;
+  background: #EAF1EF;
+  color: #3D5A55;
+  font-size: 25rpx;
+  line-height: 1.65;
+}
+.access-panel.success { background: #E3F3EE; color: #008879; }
+.access-panel.warning { background: #FAEEEA; color: #8E4037; }
+.access-action { margin-top: 12rpx; padding: 0; min-height: 60rpx; background: transparent; color: #008879; text-align: left; font-weight: 600; }
+
+.field-label { display: block; margin: 30rpx 0 16rpx; font-size: 27rpx; font-weight: 600; }
+.required { color: #BC5145; margin-right: 6rpx; }
+.field-error { display: block; margin-top: 10rpx; color: #BC5145; font-size: 23rpx; line-height: 1.5; }
+.form-error { margin-top: 22rpx; padding: 18rpx 22rpx; border-radius: 18rpx; background: #FAEEEA; color: #BC5145; font-size: 25rpx; }
+
+.muted { color: #71837F; }
+.brand { color: #008879; }
+.danger-text { color: #BC5145; }

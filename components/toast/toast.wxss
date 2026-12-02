@@ -1,0 +1,16 @@
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 160rpx;
+  transform: translateX(-50%);
+  z-index: 999;
+  max-width: 620rpx;
+  padding: 18rpx 28rpx;
+  border-radius: 14rpx;
+  background: rgba(24, 48, 56, 0.92);
+  color: #fff;
+  font-size: 25rpx;
+  line-height: 1.45;
+  text-align: center;
+  box-shadow: 0 12rpx 30rpx rgba(24, 48, 56, 0.18);
+}

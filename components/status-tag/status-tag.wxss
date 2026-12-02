@@ -1,0 +1,30 @@
+.st {
+  display: inline-flex;
+  align-items: center;
+  height: 40rpx;
+  padding: 0 16rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.st-green {
+  background: #e8f4ef;
+  color: #0e6b5c;
+}
+
+.st-orange {
+  background: #fbefe2;
+  color: #a65b16;
+}
+
+.st-grey {
+  background: #eef2f0;
+  color: #66736f;
+}
+
+.st-red {
+  background: #fdecea;
+  color: #b42318;
+}
