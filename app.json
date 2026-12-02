@@ -1,50 +1,51 @@
 {
   "pages": [
-    "pages/index/index",
-    "pages/login/login",
-    "pages/spin/spin",
-    "pages/party/party",
-    "pages/profile/profile"
+    "pages/list/list",
+    "pages/detail/detail",
+    "pages/create/create",
+    "pages/my/my",
+    "pages/account/account"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#E85D3A",
-    "navigationBarTitleText": "饭搭子",
-    "navigationBarTextStyle": "white",
-    "backgroundColor": "#FFF7F2",
-    "backgroundTextStyle": "dark"
+    "navigationStyle": "custom",
+    "backgroundColor": "#F4F8F7",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false
   },
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/nav-bar",
+    "tab-bar": "/components/tab-bar/tab-bar",
+    "status-tag": "/components/status-tag/status-tag",
+    "dinner-card": "/components/dinner-card/dinner-card",
+    "empty-state": "/components/empty-state/empty-state",
+    "filter-sheet": "/components/filter-sheet/filter-sheet",
+    "join-confirm": "/components/join-confirm/join-confirm",
+    "toast": "/components/toast/toast"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
   "tabBar": {
-    "color": "#9A9A9A",
-    "selectedColor": "#E85D3A",
+    "color": "#71837F",
+    "selectedColor": "#0E6B5C",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
     "list": [
       {
-        "pagePath": "pages/index/index",
-        "text": "首页",
-        "iconPath": "assets/tab/home.png",
-        "selectedIconPath": "assets/tab/home-active.png"
+        "pagePath": "pages/list/list",
+        "text": "饭局广场"
       },
       {
-        "pagePath": "pages/spin/spin",
-        "text": "转盘",
-        "iconPath": "assets/tab/spin.png",
-        "selectedIconPath": "assets/tab/spin-active.png"
+        "pagePath": "pages/create/create",
+        "text": "发起饭局"
       },
       {
-        "pagePath": "pages/party/party",
-        "text": "饭局",
-        "iconPath": "assets/tab/party.png",
-        "selectedIconPath": "assets/tab/party-active.png"
+        "pagePath": "pages/my/my",
+        "text": "我的饭局"
       },
       {
-        "pagePath": "pages/profile/profile",
-        "text": "我的",
-        "iconPath": "assets/tab/me.png",
-        "selectedIconPath": "assets/tab/me-active.png"
+        "pagePath": "pages/account/account",
+        "text": "我的"
       }
     ]
-  },
-  "style": "v2",
-  "sitemapLocation": "sitemap.json"
+  }
 }

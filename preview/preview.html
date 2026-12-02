@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=750, initial-scale=1">
+  <title>饭搭子 · 前端四页预览</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const A = '../assets';
+    const U = {
+      a1: A + '/avatars/a1.png',
+      a2: A + '/avatars/a2.png',
+      a3: A + '/avatars/a3.png',
+      a4: A + '/avatars/a4.png',
+      a6: A + '/avatars/a6.png'
+    };
+    const I = {
+      search: A + '/icons/search.png',
+      filter: A + '/icons/filter.png',
+      down: A + '/icons/chevron_down.png',
+      right: A + '/icons/chevron_right.png',
+      clock: A + '/icons/clock.png',
+      pin: A + '/icons/pin.png',
+      share: A + '/icons/share.png',
+      plus: A + '/icons/plus.png',
+      back: A + '/icons/back.png',
+      close: A + '/icons/close.png',
+      bowl: A + '/icons/tab_bowl_active.png'
+    };
+
+    function tag(text, tone) {
+      return '<div class="st st-' + tone + '">' + text + '</div>';
+    }
+
+    function nav(title, back, share) {
+      return `
+        <div class="nav" style="padding-top:20px;background:#F4F8F7">
+          <div class="nav-inner">
+            <div class="nav-side">${back ? '<img class="nav-back" src="' + I.back + '">' : ''}</div>
+            <div class="nav-title">${title}</div>
+            <div class="nav-side right">${share ? '<div class="share-pill"><img class="share-icon" src="' + I.share + '"><span>分享</span></div>' : ''}</div>
+          </div>
+        </div>
+        <div class="nav-spacer" style="height:108px"></div>`;
+    }
+
+    function tabbar(active) {
+      return `
+        <div class="tabbar">
+          <div class="tab ${active === 'list' ? 'active' : ''}">
+            <img class="tab-icon" src="${active === 'list' ? A + '/icons/tab_bowl_active.png' : A + '/icons/tab_bowl.png'}">
+            <span>饭局</span>
+          </div>
+          <div class="tab ${active === 'mine' ? 'active' : ''}">
+            <img class="tab-icon" src="${active === 'mine' ? A + '/icons/tab_user_active.png' : A + '/icons/tab_user.png'}">
+            <span>我的</span>
+          </div>
+        </div>`;
+    }
+
+    function card(d) {
+      const tags = d.tags.map(t => '<span class="tag">' + t + '</span>').join('');
+      return `
+        <div class="dc ${d.full ? 'dc-full' : ''}">
+          <div class="dc-top">
+            <div class="dc-time">${d.time}</div>
+            ${tag(d.status, d.tone)}
+          </div>
+          <div class="dc-place">${d.place}</div>
+          <div class="dc-tags">${tags}</div>
+          <div class="dc-bottom">
+            <div class="dc-host">
+              <img class="dc-avatar" src="${d.avatar}">
+              <span class="dc-hostname">${d.host}发起</span>
+            </div>
+            <div class="dc-right">
+              <span class="dc-count">${d.count}</span>
+              <div class="dc-link"><span>查看详情</span><img class="dc-arrow" src="${I.right}"></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    const cards = [
+      { time: '今天 12:00', status: '即将满员', tone: 'orange', place: '荔山食堂 · 一楼快餐窗口', tags: ['清淡', '不吃辣', 'AA'], host: '王冰蕊', avatar: U.a1, count: '3/4 人', full: false },
+      { time: '今天 12:30', status: '报名中', tone: 'green', place: '实验食堂 · 二楼小碗菜', tags: ['素食', '清淡', 'AA'], host: '陈同学', avatar: U.a2, count: '2/6 人', full: false },
+      { time: '今天 12:00', status: '已满员', tone: 'grey', place: '欣园食堂 · 大众快餐', tags: ['不吃辣', 'AA'], host: '林同学', avatar: U.a3, count: '4/4 人', full: true }
+    ];
+
+    function listScreen() {
+      return `
+        ${nav('饭局广场', false, false)}
+        <div class="page">
+          <div class="container">
+            <div class="hero">
+              <div class="hero-left">
+                <div class="hero-title">今天，和谁一起吃？</div>
+                <div class="hero-sub">深圳大学 · 粤海校区</div>
+                <div class="hero-badge">校园认证，更安心</div>
+              </div>
+              <img class="hero-img" src="${A}/illustrations/bowl.png">
+            </div>
+
+            <div class="search-row">
+              <div class="search-box">
+                <img class="search-icon" src="${I.search}">
+                <div class="search-input" style="color:#9aa8a3">搜食堂、窗口或同学</div>
+              </div>
+              <div class="create-btn"><img class="create-icon" src="${I.plus}"><span>发起饭局</span></div>
+            </div>
+
+            <div class="filter-bar">
+              <div class="filter-chip"><span>时间</span><img class="chip-arrow" src="${I.down}"></div>
+              <div class="filter-chip"><span>全部食堂</span><img class="chip-arrow" src="${I.down}"></div>
+              <div class="filter-chip"><span>口味不限</span><img class="chip-arrow" src="${I.down}"></div>
+              <div class="filter-icon"><img class="filter-img" src="${I.filter}"></div>
+            </div>
+
+            <div class="result-count">为你找到 5 场饭局</div>
+            ${[cards[0], cards[2]].map(card).join('')}
+          </div>
+        </div>
+        ${tabbar('list')}`;
+    }
+
+    function sheet() {
+      const times = ['不限', '今天午饭', '今天晚饭', '明天'];
+      const canteens = ['全部', '荔山食堂', '实验食堂', '欣园食堂'];
+      const tastes = ['不限', '清淡', '不吃辣', '辣', '素食', '清真'];
+      return `
+        <div class="fs-mask">
+          <div class="fs-sheet">
+            <div class="fs-handle"></div>
+            <div class="fs-head">
+              <span class="fs-title">筛选饭局</span>
+              <img class="fs-close" src="${I.close}">
+            </div>
+            <div class="fs-body">
+              <div class="fs-sec">
+                <div class="fs-label">时间</div>
+                <div class="fs-chips">${times.map((t, i) => '<div class="fs-chip ' + (i === 1 ? 'active' : '') + '">' + t + '</div>').join('')}</div>
+              </div>
+              <div class="fs-sec">
+                <div class="fs-label">食堂</div>
+                <div class="fs-chips">${canteens.map((t, i) => '<div class="fs-chip ' + (i === 0 ? 'active' : '') + '">' + t + '</div>').join('')}</div>
+              </div>
+              <div class="fs-sec">
+                <div class="fs-label">口味</div>
+                <div class="fs-chips">${tastes.map((t, i) => '<div class="fs-chip ' + (i === 0 ? 'active' : '') + '">' + t + '</div>').join('')}</div>
+              </div>
+              <div class="fs-switch-row">
+                <div>
+                  <div class="fs-switch-title">只看报名中</div>
+                  <div class="fs-switch-desc">过滤掉已满员的饭局</div>
+                </div>
+                <div class="st st-green">已开启</div>
+              </div>
+            </div>
+            <div class="fs-foot">
+              <div class="fs-reset">重置</div>
+              <div class="fs-apply">查看符合条件的饭局</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function detailScreen(extraDialog) {
+      return `
+        ${nav('饭局详情', true, true)}
+        <div class="page detail-page">
+          <div class="container">
+            <div class="head">
+              <div class="head-title">午饭搭个桌，快乐加一份</div>
+              <div class="head-sub">深大校园饭局 · FD1120</div>
+            </div>
+
+            <div class="card info-card">
+              <div class="info-top">
+                ${tag('即将满员', 'orange')}
+                <span class="info-count">3/4 人</span>
+              </div>
+              <div class="info-row">
+                <img class="info-icon" src="${I.clock}">
+                <div>
+                  <div class="info-main">2026年11月20日 12:00</div>
+                  <div class="info-sub">周五，今天午饭 · 距开饭 2 小时</div>
+                </div>
+              </div>
+              <div class="divider info-divider"></div>
+              <div class="info-row">
+                <img class="info-icon" src="${I.pin}">
+                <div>
+                  <div class="info-main">荔山食堂 · 一楼快餐窗口</div>
+                  <div class="info-sub">付款方式 AA</div>
+                </div>
+              </div>
+              <div class="note">12点在食堂门口集合，一起吃顿热乎的～</div>
+            </div>
+
+            <div class="card host-card">
+              <img class="host-avatar" src="${U.a1}">
+              <div class="host-info">
+                <div class="host-name">王冰蕊</div>
+                <div class="host-credit">信用优秀，守时赴约</div>
+              </div>
+              <div class="verify">校园认证</div>
+            </div>
+
+            <div class="card members-card">
+              <div class="sec-head">
+                <span class="sec-title">已加入成员</span>
+                <span class="sec-count">3/4 人</span>
+              </div>
+              <div class="member-grid">
+                <div class="member">
+                  <img class="member-avatar" src="${U.a1}">
+                  <div class="member-name">王冰蕊</div>
+                  <div class="member-role">发起人</div>
+                  <div class="member-taste">清淡</div>
+                </div>
+                <div class="member">
+                  <img class="member-avatar" src="${U.a2}">
+                  <div class="member-name">陈同学</div>
+                  <div class="member-role">成员</div>
+                  <div class="member-taste">素食</div>
+                </div>
+                <div class="member">
+                  <img class="member-avatar" src="${U.a3}">
+                  <div class="member-name">林同学</div>
+                  <div class="member-role">成员</div>
+                  <div class="member-taste">不吃辣</div>
+                </div>
+                <div class="member empty">
+                  <div class="empty-avatar">+</div>
+                  <div class="member-name">等你来</div>
+                  <div class="member-role"></div>
+                  <div class="member-taste"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card rules-card">
+              <div class="sec-title">约饭小约定</div>
+              <div class="rule"><span class="rule-dot">·</span><span>人数达到上限后停止报名</span></div>
+              <div class="rule"><span class="rule-dot">·</span><span>距开饭超过 1 小时退出，不影响信用分</span></div>
+              <div class="rule"><span class="rule-dot">·</span><span>临时群聊将在饭局结束后解散</span></div>
+              <div class="rule-note">报名即代表你已阅读并同意以上约定</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-bar">
+          <div class="bb-secondary">分享</div>
+          <div class="bb-primary">我要上桌</div>
+        </div>
+        ${extraDialog ? dialog() : ''}`;
+    }
+
+    function dialog() {
+      return `
+        <div class="jc-mask">
+          <div class="jc-dialog">
+            <img class="jc-icon" src="${A}/illustrations/bowl.png">
+            <div class="jc-title">确认加入饭局？</div>
+            <div class="jc-desc">
+              加入后请按时参加，临时退出可能影响信用分。
+              <span class="jc-warn">这是最后一个名额，加入后即满员。</span>
+            </div>
+            <div class="jc-actions">
+              <div class="jc-cancel">取消</div>
+              <div class="jc-confirm">确认加入</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    const screen = new URLSearchParams(location.search).get('screen') || 'list';
+    const app = document.getElementById('app');
+    if (screen === 'filter') {
+      app.innerHTML = listScreen() + sheet();
+    } else if (screen === 'detail') {
+      app.innerHTML = detailScreen(false);
+    } else if (screen === 'join') {
+      app.innerHTML = detailScreen(true);
+    } else {
+      app.innerHTML = listScreen();
+    }
+  </script>
+</body>
+</html>

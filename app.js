@@ -1,10 +1,5 @@
-const { getToken } = require('./utils/auth')
-
+const store = require('./mock/store')
 App({
-  onLaunch() {
-    const token = getToken()
-    if (!token) {
-      wx.reLaunch({ url: '/pages/login/login' })
-    }
-  }
+  onLaunch() { store.init() },
+  globalData: { me: store.me, schemaVersion: 'v2.1.1', preview: true }
 })

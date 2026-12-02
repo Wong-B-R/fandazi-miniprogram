@@ -1,0 +1,67 @@
+<view wx:if="{{visible}}" class="fs-mask" catchtouchmove="noop" bindtap="onClose">
+  <view class="fs-sheet" catchtap="noop">
+    <view class="fs-handle"></view>
+    <view class="fs-head">
+      <text class="fs-title">筛选饭局</text>
+      <image class="fs-close" src="/assets/icons/close.png" mode="aspectFit" bindtap="onClose" />
+    </view>
+
+    <scroll-view scroll-y class="fs-body">
+      <view class="fs-sec">
+        <view class="fs-label">时间</view>
+        <view class="fs-chips">
+          <view
+            wx:for="{{timeOptions}}"
+            wx:key="label"
+            class="fs-chip {{draft.time === item.key ? 'active' : ''}}"
+            data-group="time"
+            data-key="{{item.key}}"
+            bindtap="onSelect"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="fs-sec">
+        <view class="fs-label">食堂</view>
+        <view class="fs-chips">
+          <view
+            wx:for="{{canteenOptions}}"
+            wx:key="name"
+            class="fs-chip {{draft.canteen === item.id ? 'active' : ''}}"
+            data-group="canteen"
+            data-key="{{item.id}}"
+            bindtap="onSelect"
+          >{{item.name}}</view>
+        </view>
+      </view>
+
+      <view class="fs-sec">
+        <view class="fs-label">口味</view>
+        <view class="fs-chips">
+          <view
+            wx:for="{{tasteOptions}}"
+            wx:key="label"
+            class="fs-chip {{draft.taste === item.key ? 'active' : ''}}"
+            data-group="taste"
+            data-key="{{item.key}}"
+            bindtap="onSelect"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="fs-switch-row">
+        <view>
+          <view class="fs-switch-title">只看报名中</view>
+          <view class="fs-switch-desc">过滤掉已满员的饭局</view>
+        </view>
+        <switch checked="{{draft.onlyOpen}}" color="#0E6B5C" bindchange="onOnlyOpen" />
+      </view>
+      <view class="fs-gap"></view>
+    </scroll-view>
+
+    <view class="fs-foot safe-bottom">
+      <button class="fs-reset" bindtap="onReset">重置</button>
+      <button class="fs-apply" bindtap="onApply">查看符合条件的饭局</button>
+    </view>
+  </view>
+</view>

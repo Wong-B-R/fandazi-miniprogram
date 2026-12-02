@@ -1,0 +1,34 @@
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  height: 108rpx;
+  background: #fff;
+  border-top: 2rpx solid #edf3f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #8a9a94;
+  font-size: 22rpx;
+}
+
+.tab.active {
+  color: #0e6b5c;
+  font-weight: 600;
+}
+
+.tab-icon {
+  width: 44rpx;
+  height: 44rpx;
+  margin-bottom: 4rpx;
+}

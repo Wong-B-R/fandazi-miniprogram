@@ -1,0 +1,96 @@
+.dc {
+  background: #fff;
+  border-radius: 28rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 10rpx 30rpx rgba(24, 48, 56, 0.04);
+}
+
+.dc-full {
+  background: #f1f5f3;
+}
+
+.dc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dc-time {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #183038;
+  letter-spacing: 1rpx;
+}
+
+.dc-full .dc-time {
+  color: #5b6b66;
+}
+
+.dc-place {
+  margin-top: 10rpx;
+  font-size: 27rpx;
+  color: #3f4f4a;
+}
+
+.dc-tags {
+  margin-top: 16rpx;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tag-joined {
+  background: #e8f4ef;
+  color: #0e6b5c;
+}
+
+.dc-bottom {
+  margin-top: 22rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.dc-host {
+  display: flex;
+  align-items: center;
+}
+
+.dc-avatar {
+  width: 46rpx;
+  height: 46rpx;
+  border-radius: 50%;
+  background: #eef4f2;
+}
+
+.dc-hostname {
+  margin-left: 12rpx;
+  font-size: 24rpx;
+  color: #66736f;
+}
+
+.dc-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.dc-count {
+  font-size: 26rpx;
+  color: #183038;
+  font-weight: 600;
+}
+
+.dc-link {
+  margin-top: 8rpx;
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+  color: #0e6b5c;
+}
+
+.dc-arrow {
+  width: 24rpx;
+  height: 24rpx;
+  margin-left: 4rpx;
+}
