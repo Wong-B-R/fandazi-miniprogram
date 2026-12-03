@@ -33,3 +33,9 @@ node tests/backend-integration.cjs
 第一条为原有 9 组模拟流程；第二条为 8 组真实 HTTP 页面控制器联调，结果保存 .test-output/backend-integration.json。第二条会在本地联调库创建并取消测试饭局，保留历史。
 
 wx 存储、导航和提示通过 Node shim 执行，HTTP 响应来自真实后端；本轮不宣称微信渲染、真机或真实微信登录验收通过。旧 docs 只供溯源，接口以配套后端 contracts 中的导出为准。
+
+## 配套仓库与审阅
+
+配套后端：https://github.com/Wong-B-R/fandazi-server/tree/integration/contract-frontend-20261203
+
+本分支为独立整合候选版，未合并到 main。旧待办已归档至 docs/历史记录，当前范围见 docs/当前交付说明.md。
