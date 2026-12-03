@@ -16,6 +16,7 @@ global.wx = {
   showToast() {},
 };
 const load = (file) => require(path.join(root,file));
+load('config/index.js').useMock = true;
 const { mockStore: shared } = load('utils/chen/store.js');
 const api = load('utils/chen/api.js');
 const nativeApi = load('api/dinner.js');

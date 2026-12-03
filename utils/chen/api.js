@@ -1,4 +1,6 @@
 const { mockStore } = require('./store.js');
+const appConfig = require('../../config/index');
+const http = require('../../api/request');
 
 const API_PATHS = {
   session: '/api/me/identity',
@@ -11,65 +13,10 @@ const API_PATHS = {
   cancel: '/api/parties/{partyId}/cancel',
 };
 
-// 此项目用于合并预览，统一使用本地数据；真实接口另行联调。
-function config() { return { mode: 'mock', baseUrl: '' }; }
+function isMockMode() { return appConfig.useMock; }
 
-function isMockMode() {
-  return config().mode !== 'remote';
-}
-
-class ApiError extends Error {
-  constructor(message, { status = 0, code = null, fieldErrors = null } = {}) {
-    super(message);
-    this.name = 'ApiError';
-    this.status = status;
-    this.code = code;
-    this.fieldErrors = fieldErrors;
-  }
-}
-
-function request(path, { method = 'GET', query = null, body = null } = {}) {
-  const { baseUrl } = config();
-  if (!baseUrl) return Promise.reject(new ApiError('尚未配置后端运行地址', { status: 503 }));
-  const queryString = Object.entries(query || {})
-    .filter(([, value]) => value !== undefined && value !== null && value !== '')
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
-    .join('&');
-  const token = wx.getStorageSync('fdz_auth_token') || wx.getStorageSync('accessToken') || '';
-  const header = { Accept: 'application/json' };
-  if (body !== null) header['Content-Type'] = 'application/json';
-  if (token) header.Authorization = `Bearer ${token}`;
-  return new Promise((resolve, reject) => {
-    wx.request({
-      url: `${baseUrl}${path}${queryString ? `?${queryString}` : ''}`,
-      method,
-      header,
-      data: body || undefined,
-      success(response) {
-        const payload = response.data;
-        if (response.statusCode < 200 || response.statusCode >= 300) {
-          reject(new ApiError(payload?.message || payload?.msg || `请求失败（${response.statusCode}）`, {
-            status: response.statusCode,
-            code: payload?.code,
-            fieldErrors: payload?.fieldErrors || payload?.errors || null,
-          }));
-          return;
-        }
-        if (payload && typeof payload.code !== 'undefined' && ![0, 200, 201, '0', '200', '201', 'SUCCESS'].includes(payload.code)) {
-          reject(new ApiError(payload.message || payload.msg || '操作未完成', {
-            status: response.statusCode,
-            code: payload.code,
-            fieldErrors: payload.fieldErrors || payload.errors || null,
-          }));
-          return;
-        }
-        resolve(payload);
-      },
-      fail() {
-        reject(new ApiError('网络连接失败，请稍后重试'));
-      },
-    });
-  });
+async function request(path, { method = 'GET', query = null, body = null } = {}) {
+  return http({ url: path, method, data: method === 'GET' ? query : body });
 }
 
 function unwrap(payload) {
@@ -78,7 +25,7 @@ function unwrap(payload) {
 
 function normalizePayment(value) {
   const key = String(value ?? 'AA').toUpperCase();
-  return ({ '1': 'AA', '2': 'SEPARATE', '3': 'HOST_PAY' })[key] || key;
+  return ({ '1': 'AA', '2': 'SEPARATE', '3': 'HOST_PAY', OWNER_PAY: 'HOST_PAY' })[key] || key;
 }
 
 function normalizeParty(raw = {}) {
@@ -91,7 +38,7 @@ function normalizeParty(raw = {}) {
   const role = String(raw.role || raw.membershipStatus || raw.memberStatus || raw.recordStatus || '').toUpperCase();
   const joinedAt = raw.joinedAt || raw.joined_at || null;
   const leftAt = raw.leftAt || raw.left_at || raw.exitedAt || null;
-  const ownerId = String(raw.ownerId ?? raw.owner_id ?? raw.creatorId ?? raw.creator_id ?? '');
+  const ownerId = String(raw.ownerId ?? raw.owner_id ?? raw.creatorId ?? raw.creator_id ?? raw.owner?.userId ?? '');
   const viewer = raw.viewer || {};
   const explicitHost = raw.isHost ?? raw.isOwner ?? viewer.isHost ?? viewer.isOwner;
   return {
@@ -115,7 +62,7 @@ function normalizeParty(raw = {}) {
     canQuit: raw.canQuit ?? viewer.canQuit,
     canCancel: raw.canCancel ?? viewer.canCancel,
     isHost: Boolean(explicitHost ?? (role === 'HOST' || ownerId === 'me')),
-    membershipStatus: leftAt ? 'EXITED' : role || 'JOINED',
+    membershipStatus: leftAt ? 'EXITED' : (role === 'MEMBER' ? 'JOINED' : role) || 'JOINED',
   };
 }
 
@@ -148,7 +95,7 @@ async function getSession() {
 
 async function getProfile() {
   if (isMockMode()) return mockStore.getProfile();
-  return null;
+  return unwrap(await request('/api/me/profile'));
 }
 
 async function getCanteens() {
@@ -163,7 +110,16 @@ async function getCanteens() {
 
 async function createParty(payload) {
   if (isMockMode()) return mockStore.createParty(payload);
-  return normalizeParty(unwrap(await request(API_PATHS.create, { method: 'POST', body: payload })));
+  const payment = payload.paymentMethod || payload.payType;
+  const body = {
+    mealTime: payload.mealTime,
+    canteenId: String(payload.canteenId),
+    stallName: payload.stallName === undefined ? payload.windowName : payload.stallName,
+    capacity: payload.capacity === undefined ? payload.maxCount : payload.capacity,
+    paymentMethod: payment === 'HOST_PAY' ? 'OWNER_PAY' : payment,
+    remark: payload.remark
+  };
+  return normalizeParty(unwrap(await request(API_PATHS.create, { method: 'POST', body })));
 }
 
 async function listMyParties(params = {}) {
@@ -197,7 +153,6 @@ async function cancelParty(id) {
 }
 
 module.exports = {
-  ApiError,
   isMockMode,
   getSession,
   getProfile,

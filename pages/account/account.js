@@ -41,7 +41,7 @@ Page({
         loginText,
         verifyText,
         accountText,
-        canUseApp: Boolean(session.loggedIn && session.verified && session.accountStatus === 'NORMAL'),
+        canUseApp: Boolean(session.loggedIn && session.verified && session.accountStatus === 'NORMAL' && session.profileCompleted !== false),
         creditScore: profile && Number.isFinite(Number(profile.creditScore)) ? Number(profile.creditScore) : null,
         violationCount: profile && Array.isArray(profile.violationRecords) ? profile.violationRecords.length : 0,
         tasteTags: profile && Array.isArray(profile.tasteTags) ? profile.tasteTags : [],

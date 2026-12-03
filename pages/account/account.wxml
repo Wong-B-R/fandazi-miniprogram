@@ -29,11 +29,16 @@
       <view wx:else class="taste-empty">暂未设置口味偏好</view>
     </view>
 
+    <view wx:if="{{!isMock}}" class="card identity-card">
+      <view class="card-title">口味偏好</view>
+      <view wx:if="{{tasteTags.length}}" class="taste-list"><text wx:for="{{tasteTags}}" wx:key="*this" class="taste-tag">{{item}}</text></view>
+      <view wx:else class="taste-empty">暂未设置口味偏好</view>
+    </view>
     <view class="card menu-card">
       <button class="menu-row" bindtap="goMyParties"><view><text class="menu-title">我的饭局</text><text class="menu-desc">我发起的、当前参加与参加历史</text></view><text class="menu-arrow">›</text></button>
       <button class="menu-row" bindtap="goCreate"><view><text class="menu-title">发起饭局</text><text class="menu-desc">发布新的约饭安排</text></view><text class="menu-arrow">›</text></button>
     </view>
-    <button class="refresh-btn" bindtap="resetPreview">重置合并演示数据</button>
+    <button wx:if="{{isMock}}" class="refresh-btn" bindtap="resetPreview">重置合并演示数据</button>
     <button class="refresh-btn" loading="{{loading}}" bindtap="loadAccount">刷新账户状态</button>
     <view class="version">饭搭子 · 数据规则 v2.1.1</view>
   </block>

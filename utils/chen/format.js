@@ -49,7 +49,7 @@ function paymentLabel(value) {
   const key = String(value === undefined || value === null ? 'AA' : value).toUpperCase();
   const map = {
     '1': 'AA', '2': '各付各的', '3': '发起人先付',
-    AA: 'AA', SEPARATE: '各付各的', HOST_PAY: '发起人先付', HOST_TREAT: '发起人请客',
+    AA: 'AA', SEPARATE: '各付各的', OWNER_PAY: '发起人先付', HOST_PAY: '发起人先付', HOST_TREAT: '发起人请客',
   };
   return map[key] || value || 'AA';
 }

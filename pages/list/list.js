@@ -46,25 +46,32 @@ Page({
     const filters = this.data.filters
     const requestId = this._requestId = (this._requestId || 0) + 1
     if (!silent) this.setData({ loading: true, error: false })
-    return getDinners({
+    const nextPage = reset ? 1 : (this.data.page || 1)
+    return Promise.all([getDinners({
       time: filters.time,
       canteen: filters.canteen,
       taste: filters.taste,
       onlyOpen: filters.onlyOpen,
-      keyword: this.data.keyword
-    }).then(function (res) {
+      keyword: this.data.keyword,
+      page: nextPage,
+      pageSize: config.pageSize
+    }), config.useMock ? Promise.resolve(store.canteens) : require('../../utils/chen/api').getCanteens()]).then(function (values) {
+      const res = values[0]
       if (requestId !== that._requestId) return
+      that.setData({ canteens: values[1] })
       const now = res.now
       const all = res.items.map(function (d) { return toCardVM(d, now) })
       const page = reset ? 1 : that.data.page
-      const items = all.slice(0, page * config.pageSize)
+      const items = res.serverPaged ? (reset ? all : that.data.items.concat(all)) : all.slice(0, page * config.pageSize)
       that.setData({
         allItems: all,
         items: items,
         total: res.total,
         page: page,
-        hasMore: items.length < all.length,
-        loading: false
+        hasMore: res.serverPaged ? res.hasMore : items.length < all.length,
+        serverPaged: Boolean(res.serverPaged),
+        loading: false,
+        error: false
       })
     }).catch(function () {
       if (requestId !== that._requestId) return
@@ -150,6 +157,7 @@ Page({
   onLoadMore: function () {
     if (!this.data.hasMore) return
     const page = this.data.page + 1
+    if (this.data.serverPaged) { this.setData({ page }); return this.fetch(false) }
     this.setData({
       page: page,
       items: this.data.allItems.slice(0, page * config.pageSize),

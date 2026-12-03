@@ -24,8 +24,8 @@ const TONE = {
 
 function derive(dinner, now) {
   if (dinner.cancelled) return STATUS.CANCELLED
-  if (now.getTime() >= dinner.startAt.getTime()) return STATUS.ENDED
-  const count = dinner.memberIds.length
+  if (dinner.finished || now.getTime() >= dinner.startAt.getTime()) return STATUS.ENDED
+  const count = Number.isInteger(dinner.memberCount) ? dinner.memberCount : dinner.memberIds.length
   if (count >= dinner.capacity) return STATUS.FULL
   if (count === dinner.capacity - 1) return STATUS.ALMOST_FULL
   return STATUS.OPEN

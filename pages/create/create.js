@@ -58,7 +58,7 @@ Page({
       let canteenIndex = this.data.canteenIndex;
       const selected = this.data.canteens[canteenIndex];
       canteenIndex = selected ? canteens.findIndex((item) => item.id === selected.id) : -1;
-      const canPublish = Boolean(session.loggedIn && session.verified && session.accountStatus === 'NORMAL');
+      const canPublish = Boolean(session.loggedIn && session.verified && session.accountStatus === 'NORMAL' && session.profileCompleted !== false);
       this.setData({ session, canteens, canteenIndex, canPublish, formError: '' });
     } catch (error) {
       this.setData({ loadError: error.message || '页面加载失败，请重试', canPublish: false });
@@ -110,10 +110,10 @@ Page({
     if (!mealDate || !mealTime) errors.mealTime = '请选择完整的约饭日期和时间';
     else if (!meal || meal <= new Date()) errors.mealTime = '约饭时间必须晚于当前时间';
     if (!canteens[canteenIndex]) errors.canteenId = '请选择食堂';
-    if (!windowName.trim()) errors.windowName = '请填写窗口或店铺名称';
+    if (Array.from(windowName.trim()).length > 32) errors.windowName = '窗口名称最多 32 个字';
     if (!Number.isInteger(maxCount) || maxCount < 2 || maxCount > 6) errors.maxCount = '人数上限只能设置为 2～6 人，且包含发起人';
     if (!payType) errors.payType = '请选择付款方式';
-    if (remark.length > 255) errors.remark = '备注不能超过 255 个字';
+    if (Array.from(remark).length > 255) errors.remark = '备注不能超过 255 个字';
     this.setData({ errors, formError: Object.keys(errors).length ? '还有信息需要完善，请检查标出的字段' : '' });
     return Object.keys(errors).length ? null : { meal, canteen: canteens[canteenIndex] };
   },

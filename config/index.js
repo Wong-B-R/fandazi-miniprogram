@@ -1,9 +1,10 @@
 module.exports = {
-  // true = 使用本地 mock；后端接口好了改成 false，并填 baseURL
-  useMock: true,
-  baseURL: 'https://api.fandazi.example.com',
-  mockDelay: 320,
+  // The isolated backend started by scripts/local.py listens here.
+  useMock: false,
+  baseURL: 'http://127.0.0.1:18080',
+  // Local developer-tools fixtures only. Ignored for any non-loopback server.
+  // 1 = owner, 2 = member, 3 = another member; production uses wx.login.
+  localDevUserId: '2',
   pageSize: 6,
-  // 合并预览使用实际时间，所有页面采用同一时钟
   demoClock: null
 }

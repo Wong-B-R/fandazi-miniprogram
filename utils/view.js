@@ -8,7 +8,7 @@ function user(id) {
 
 function toCardVM(d, now) {
   const status = derive(d, now)
-  const count = d.memberIds.length
+  const count = Number.isInteger(d.memberCount) ? d.memberCount : d.memberIds.length
   const host = user(d.hostId)
   return {
     id: d.id,
@@ -25,13 +25,13 @@ function toCardVM(d, now) {
     countText: count + '/' + d.capacity + ' 人',
     seatsText: status === STATUS.FULL ? '已满员' : '还剩 ' + (d.capacity - count) + ' 席',
     full: status === STATUS.FULL,
-    isJoined: d.memberIds.indexOf('me') > -1
+    isJoined: (d.isJoined === true || d.memberIds.indexOf('me') > -1)
   }
 }
 
 function toDetailVM(d, now) {
   const status = derive(d, now)
-  const count = d.memberIds.length
+  const count = Number.isInteger(d.memberCount) ? d.memberCount : d.memberIds.length
   const host = user(d.hostId)
   const members = d.memberIds
     .filter(function (id) { return id !== d.hostId })
@@ -39,7 +39,7 @@ function toDetailVM(d, now) {
       const u = user(id)
       return { id, name: u.name, avatar: u.avatar, role: '成员', taste: u.taste || '清淡' }
     })
-  const isJoined = d.memberIds.indexOf('me') > -1
+  const isJoined = (d.isJoined === true || d.memberIds.indexOf('me') > -1)
   const emptySlots = []
   for (let i = 0; i < d.capacity - count; i++) emptySlots.push(i)
 

@@ -43,8 +43,8 @@
       </picker>
       <text wx:if="{{errors.canteenId}}" class="field-error">{{errors.canteenId}}</text>
 
-      <text class="field-label"><text class="required">*</text>窗口或店铺</text>
-      <input class="text-input {{errors.windowName ? 'has-error' : ''}}" value="{{windowName}}" maxlength="60" disabled="{{!canPublish || submitting}}" placeholder="例如：一楼粤菜窗口" placeholder-class="input-placeholder" bindinput="onWindowInput" />
+      <text class="field-label">窗口或店铺（选填）</text>
+      <input class="text-input {{errors.windowName ? 'has-error' : ''}}" value="{{windowName}}" maxlength="64" disabled="{{!canPublish || submitting}}" placeholder="选填，最多 32 个字" placeholder-class="input-placeholder" bindinput="onWindowInput" />
       <text wx:if="{{errors.windowName}}" class="field-error">{{errors.windowName}}</text>
 
       <view class="form-divider"></view>
