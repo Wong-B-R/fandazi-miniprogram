@@ -1,0 +1,59 @@
+<nav-bar title="我的饭局" />
+
+<view class="page mine-page">
+  <view class="container">
+    <view class="mine-head">
+      <view class="mine-title">把每一次相聚，安排好</view>
+      <view class="mine-sub">准时赴约，是饭搭子之间的小默契。</view>
+    </view>
+
+    <view class="tabs">
+      <view class="tab-item {{tab === 'hosted' ? 'active' : ''}}" data-tab="hosted" bindtap="onTab">我发起的</view>
+      <view class="tab-item {{tab === 'joined' ? 'active' : ''}}" data-tab="joined" bindtap="onTab">我加入的</view>
+    </view>
+
+    <block wx:if="{{tab === 'hosted'}}">
+      <view class="card placeholder">
+        <view class="ph-title">「我发起的」由陈国鑒负责</view>
+        <view class="ph-desc">这块的列表、空状态和取消饭局不在本次前端范围内；这里先留入口，联调时替换成他的页面。</view>
+        <button class="ph-btn" bindtap="onGoList">去饭局广场</button>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view wx:if="{{loading}}" class="loading-text">正在加载我的饭局…</view>
+
+      <block wx:elif="{{current.length === 0 && history.length === 0}}">
+        <empty-state
+          title="还没有参加记录"
+          desc="当前参加与已退出、已取消、已结束的历史，都会保留在这里。"
+          actionText="去广场找饭搭子"
+          bind:action="onGoList"
+        />
+      </block>
+
+      <block wx:else>
+        <view class="section-label" wx:if="{{current.length > 0}}">进行中的约定</view>
+        <dinner-card
+          wx:for="{{current}}"
+          wx:key="id"
+          item="{{item}}"
+          bind:tap="onCardTap"
+        />
+
+        <view class="section-label" wx:if="{{history.length > 0}}">历史记录</view>
+        <dinner-card
+          wx:for="{{history}}"
+          wx:key="id"
+          item="{{item}}"
+          bind:tap="onCardTap"
+        />
+      </block>
+    </block>
+
+    <view class="reset-link" bindtap="onResetDemo">重置演示数据</view>
+  </view>
+</view>
+
+<tab-bar active="mine" bind:change="onTabChange" />
+<toast visible="{{toast.visible}}" text="{{toast.text}}" />

@@ -1,0 +1,20 @@
+@import "../../styles/chen.wxss";
+.my-page { padding-bottom: calc(56rpx + env(safe-area-inset-bottom)); }
+.compact-hero { padding-bottom: 24rpx; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8rpx; margin-bottom: 24rpx; padding: 8rpx; border-radius: 24rpx; background: #E7EEEB; }
+.tab { display: flex; align-items: center; justify-content: center; gap: 10rpx; height: 78rpx; border-radius: 19rpx; color: #637873; font-size: 27rpx; font-weight: 500; }
+.tab.active { color: #007D6F; background: #fff; box-shadow: 0 3rpx 12rpx rgba(24,61,56,.06); font-weight: 600; }
+.tab-count { min-width: 34rpx; padding: 2rpx 8rpx; border-radius: 12rpx; color: #71837F; background: #EDF2F0; font-size: 20rpx; text-align: center; }
+.tab.active .tab-count { color: #008879; background: #E3F3EE; }
+.filter-row { margin-bottom: 24rpx; padding: 24rpx; border-radius: 24rpx; background: #fff; }
+.filter-title, .filter-desc { display: block; }
+.filter-title { font-size: 27rpx; font-weight: 600; }
+.filter-desc { margin-top: 8rpx; color: #7C8E89; font-size: 22rpx; line-height: 1.6; }
+.switch-label { display: flex; align-items: center; justify-content: space-between; margin-top: 20rpx; padding-top: 18rpx; border-top: 1rpx solid #EDF2F0; color: #35534E; font-size: 25rpx; }
+.switch-label switch { transform: scale(.85); transform-origin: right center; }
+.empty-icon { display: flex; align-items: center; justify-content: center; width: 96rpx; height: 96rpx; border-radius: 32rpx; color: #008879; background: #E3F3EE; font-size: 52rpx; font-weight: 300; }
+.empty-icon.history { color: #71837F; background: #EDF2F0; font-size: 38rpx; }
+.empty-action { min-width: 250rpx; margin-top: 10rpx; padding: 0 30rpx; }
+.inline-error { display: flex; justify-content: space-between; gap: 20rpx; margin-bottom: 20rpx; padding: 18rpx 22rpx; border-radius: 18rpx; color: #A34840; background: #FAEAE7; font-size: 23rpx; line-height: 1.5; }
+.inline-error text { flex-shrink: 0; color: #008879; font-weight: 600; }
+.list-footer { padding: 18rpx 0 28rpx; color: #899793; text-align: center; font-size: 22rpx; }

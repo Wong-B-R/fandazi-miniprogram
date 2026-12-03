@@ -1,0 +1,124 @@
+<nav-bar title="饭局详情" back="{{true}}">
+  <view slot="right">
+    <button class="share-pill" open-type="share">
+      <image class="share-icon" src="/assets/icons/share.png" mode="aspectFit" />
+      <text>分享</text>
+    </button>
+  </view>
+</nav-bar>
+
+<view class="page detail-page" wx:if="{{vm}}">
+  <view class="container">
+    <view class="head">
+      <view class="head-title">{{vm.title}}</view>
+      <view class="head-sub">深大校园饭局 · {{vm.id}}</view>
+    </view>
+
+    <view wx:if="{{vm.status === 'CANCELLED'}}" class="banner banner-red">{{vm.banner}}</view>
+    <view wx:elif="{{vm.status === 'ENDED'}}" class="banner banner-grey">{{vm.banner}}</view>
+    <view wx:elif="{{vm.status === 'FULL' && !vm.isJoined}}" class="banner banner-orange">{{vm.banner}}</view>
+
+    <view class="card info-card">
+      <view class="info-top">
+        <status-tag text="{{vm.statusText}}" tone="{{vm.tone}}" />
+        <text class="info-count">{{vm.countText}}</text>
+      </view>
+
+      <view class="info-row">
+        <image class="info-icon" src="/assets/icons/clock.png" mode="aspectFit" />
+        <view>
+          <view class="info-main">{{vm.timeText}}</view>
+          <view class="info-sub">{{vm.subText}} · {{vm.countdown}}</view>
+        </view>
+      </view>
+
+      <view class="divider info-divider"></view>
+
+      <view class="info-row">
+        <image class="info-icon" src="/assets/icons/pin.png" mode="aspectFit" />
+        <view>
+          <view class="info-main">{{vm.place}} · {{vm.window}}</view>
+          <view class="info-sub">付款方式 {{vm.payment}}</view>
+        </view>
+      </view>
+
+      <view class="note" wx:if="{{vm.note}}">{{vm.note}}</view>
+    </view>
+
+    <view class="card host-card">
+      <image class="host-avatar" src="{{vm.host.avatar}}" mode="aspectFill" />
+      <view class="host-info">
+        <view class="host-name">{{vm.host.name}}</view>
+        <view class="host-credit">{{vm.host.credit}}</view>
+      </view>
+      <view class="verify">校园认证</view>
+    </view>
+
+    <view class="card members-card">
+      <view class="sec-head">
+        <text class="sec-title">已加入成员</text>
+        <text class="sec-count">{{vm.countText}}</text>
+      </view>
+      <view class="member-grid">
+        <view class="member">
+          <image class="member-avatar" src="{{vm.host.avatar}}" mode="aspectFill" />
+          <view class="member-name">{{vm.host.name}}</view>
+          <view class="member-role">发起人</view>
+          <view class="member-taste">{{vm.host.taste}}</view>
+        </view>
+        <view class="member" wx:for="{{vm.members}}" wx:key="id">
+          <image class="member-avatar" src="{{item.avatar}}" mode="aspectFill" />
+          <view class="member-name">{{item.name}}</view>
+          <view class="member-role">成员</view>
+          <view class="member-taste">{{item.taste}}</view>
+        </view>
+        <view class="member empty" wx:for="{{vm.emptySlots}}" wx:key="*this">
+          <view class="empty-avatar">+</view>
+          <view class="member-name">等你来</view>
+          <view class="member-role"></view>
+          <view class="member-taste"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card rules-card">
+      <view class="sec-title">约饭小约定</view>
+      <view class="rule" wx:for="{{vm.rules}}" wx:key="*this">
+        <text class="rule-dot">·</text>
+        <text>{{item}}</text>
+      </view>
+      <view class="rule-note">报名即代表你已阅读并同意以上约定</view>
+    </view>
+  </view>
+</view>
+
+<view class="loading-page" wx:if="{{loading}}">
+  <view class="loading-text">正在加载饭局…</view>
+</view>
+
+<view class="error-page" wx:if="{{error}}">
+  <empty-state
+    type="error"
+    title="饭局详情加载失败"
+    desc="饭局可能已经被取消或删除，回去看看别的饭局吧。"
+    actionText="返回广场"
+    bind:action="onBackList"
+  />
+</view>
+
+<view class="bottom-bar safe-bottom" wx:if="{{vm}}">
+  <button wx:if="{{vm.secondaryType === 'share'}}" class="bb-secondary" open-type="share">分享</button>
+  <view wx:elif="{{vm.secondaryText}}" class="bb-secondary" bindtap="onSecondary">{{vm.secondaryText}}</view>
+  <button class="bb-primary {{vm.ctaType === 'disabled' ? 'disabled' : ''}}" bindtap="onPrimary">{{vm.ctaText}}</button>
+</view>
+
+<join-confirm
+  visible="{{joinVisible}}"
+  dinner="{{vm}}"
+  lastSeat="{{lastSeat}}"
+  loading="{{joining}}"
+  bind:cancel="onCancelJoin"
+  bind:confirm="onConfirmJoin"
+/>
+
+<toast visible="{{toast.visible}}" text="{{toast.text}}" />

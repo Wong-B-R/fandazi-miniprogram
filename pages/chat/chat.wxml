@@ -1,0 +1,33 @@
+<nav-bar title="临时群聊" back="{{true}}" />
+
+<view class="chat-page">
+  <view class="chat-head">
+    <view class="chat-title">{{group.title}}</view>
+    <view class="chat-tag">饭局结束后自动解散</view>
+  </view>
+
+  <view class="chat-body">
+    <view class="msg" wx:for="{{messages}}" wx:key="id">
+      <image class="msg-avatar" src="{{item.avatar}}" mode="aspectFill" />
+      <view class="msg-main">
+        <view class="msg-name">{{item.name}}</view>
+        <view class="bubble">{{item.text}}</view>
+        <view class="msg-time">{{item.time}}</view>
+      </view>
+    </view>
+    <view class="chat-note">演示页：正式群聊由陈国鑒接入，这里只验证「加入成功后能进入群聊」。</view>
+  </view>
+</view>
+
+<view class="chat-input safe-bottom">
+  <input
+    class="chat-field"
+    placeholder="说点什么…"
+    placeholder-class="chat-ph"
+    value="{{input}}"
+    confirm-type="send"
+    bindinput="onInput"
+    bindconfirm="onSend"
+  />
+  <button class="chat-send" bindtap="onSend">发送</button>
+</view>

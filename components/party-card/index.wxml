@@ -1,0 +1,23 @@
+<view class="party-card" hover-class="party-card-hover" bindtap="openDetail">
+  <view class="party-topline">
+    <view class="status-row">
+      <text class="status status-{{party.statusClass}}">{{party.statusText}}</text>
+      <text wx:if="{{party.exited}}" class="exited-badge">我已退出</text>
+    </view>
+    <text class="detail-link">详情 ›</text>
+  </view>
+  <view class="party-time">{{party.mealTimeText}}</view>
+  <view class="party-place">{{party.canteenName}} · {{party.stallName || '窗口待定'}}</view>
+  <view class="party-meta">
+    <text>{{party.memberCount}}/{{party.capacity}} 人</text>
+    <text class="meta-dot">·</text>
+    <text>{{party.paymentText}}</text>
+  </view>
+  <view wx:if="{{party.exited && party.leftAtText}}" class="history-note">退出时间：{{party.leftAtText}}；饭局状态以实际状态为准</view>
+  <view wx:if="{{party.remark}}" class="party-remark">{{party.remark}}</view>
+  <view wx:if="{{party.canExit || party.canCancel}}" class="party-actions">
+    <button class="card-detail-btn" catchtap="openDetail">查看详情</button>
+    <button wx:if="{{party.canExit}}" class="card-action-btn exit" disabled="{{busy}}" catchtap="exitParty">{{busy ? '处理中…' : '退出饭局'}}</button>
+    <button wx:if="{{party.canCancel}}" class="card-action-btn cancel" disabled="{{busy}}" catchtap="cancelParty">{{busy ? '处理中…' : '取消饭局'}}</button>
+  </view>
+</view>

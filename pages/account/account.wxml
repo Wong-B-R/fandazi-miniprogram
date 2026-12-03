@@ -1,0 +1,45 @@
+<view class="page account-page">
+  <view wx:if="{{loading && !session}}" class="card state"><text class="state-title">正在加载账户信息…</text></view>
+  <view wx:elif="{{error && !session}}" class="card state"><text class="state-title">暂时无法获取账户信息</text><text class="state-desc">{{error}}</text><button class="btn-secondary" bindtap="loadAccount">重试</button></view>
+  <block wx:else>
+    <view class="profile-hero">
+      <view class="avatar">饭</view>
+      <view class="profile-name-row"><text class="profile-name">{{session.nickname || '饭搭子同学'}}</text><text wx:if="{{isMock}}" class="demo-badge">本地演示</text></view>
+      <text class="profile-subtitle">深圳大学 · 校园约饭</text>
+    </view>
+
+    <view wx:if="{{error}}" class="inline-error">{{error}}<text bindtap="loadAccount">重试</text></view>
+    <view class="card identity-card">
+      <view class="card-title">账户与认证</view>
+      <view class="identity-row"><view class="identity-left"><text class="identity-icon">✓</text><text>登录状态</text></view><text class="identity-value {{session.loggedIn ? 'ok' : 'bad'}}">{{loginText}}</text></view>
+      <view class="identity-row"><view class="identity-left"><text class="identity-icon">校</text><text>深圳大学身份认证</text></view><text class="identity-value {{session.verified ? 'ok' : 'bad'}}">{{verifyText}}</text></view>
+      <view class="identity-row"><view class="identity-left"><text class="identity-icon">盾</text><text>账户状态</text></view><text class="identity-value {{session.accountStatus === 'NORMAL' ? 'ok' : 'bad'}}">{{accountText}}</text></view>
+      <view class="access-summary {{canUseApp ? 'success' : 'warning'}}">{{canUseApp ? '当前可以正常发起和管理饭局' : '请完成登录、校园认证并确认账户正常后使用发布功能'}}</view>
+    </view>
+
+    <view wx:if="{{isMock && profile}}" class="card credit-card">
+      <view class="card-title-row"><text class="card-title">信用与口味</text><text class="card-caption">演示数据</text></view>
+      <view class="stats-row">
+        <view class="stat"><text class="stat-value">{{creditScore}}</text><text class="stat-label">总信用分</text></view>
+        <view class="stat-divider"></view>
+        <view class="stat"><text class="stat-value">{{violationCount}}</text><text class="stat-label">违规记录数</text></view>
+      </view>
+      <view class="rule-note">距开饭不足 1 小时退出会新增一条迟退记录；重复退出不会重复记录。</view>
+      <view wx:if="{{tasteTags.length}}" class="taste-list"><text wx:for="{{tasteTags}}" wx:key="*this" class="taste-tag">{{item}}</text></view>
+      <view wx:else class="taste-empty">暂未设置口味偏好</view>
+    </view>
+
+    <view wx:if="{{!isMock}}" class="card identity-card">
+      <view class="card-title">口味偏好</view>
+      <view wx:if="{{tasteTags.length}}" class="taste-list"><text wx:for="{{tasteTags}}" wx:key="*this" class="taste-tag">{{item}}</text></view>
+      <view wx:else class="taste-empty">暂未设置口味偏好</view>
+    </view>
+    <view class="card menu-card">
+      <button class="menu-row" bindtap="goMyParties"><view><text class="menu-title">我的饭局</text><text class="menu-desc">我发起的、当前参加与参加历史</text></view><text class="menu-arrow">›</text></button>
+      <button class="menu-row" bindtap="goCreate"><view><text class="menu-title">发起饭局</text><text class="menu-desc">发布新的约饭安排</text></view><text class="menu-arrow">›</text></button>
+    </view>
+    <button wx:if="{{isMock}}" class="refresh-btn" bindtap="resetPreview">重置合并演示数据</button>
+    <button class="refresh-btn" loading="{{loading}}" bindtap="loadAccount">刷新账户状态</button>
+    <view class="version">饭搭子 · 数据规则 v2.1.1</view>
+  </block>
+</view>

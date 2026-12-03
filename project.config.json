@@ -1,43 +1,67 @@
 {
-  "description": "饭搭子微信小程序",
+  "description": "第二周合并预览：穆巴来克原生附件 + 陈国鋆 2026-12-03 原生附件",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "tests"
+      },
+      {
+        "type": "folder",
+        "value": "docs"
+      },
+      {
+        "type": "folder",
+        "value": "preview"
+      }
+    ],
     "include": []
   },
-  "miniprogramRoot": "./",
-  "compileType": "miniprogram",
-  "projectname": "fandazi-miniprogram",
-  "appid": "wx3e6ba6a100ef2b1e",
-  "libVersion": "3.8.12",
   "setting": {
-    "coverView": true,
+    "urlCheck": false,
     "es6": true,
+    "enhance": true,
     "postcss": true,
     "minified": true,
-    "enhance": true,
-    "showShadowRootInInspector": true,
-    "packNpmManually": false,
-    "packNpmRelationList": [],
-    "minifyWXSS": true,
-    "minifyWXML": true,
+    "newFeature": true,
+    "coverView": true,
+    "nodeModules": false,
+    "autoAudits": false,
+    "showShadowRootInWxmlPanel": true,
+    "scopeDataCheck": false,
+    "uglifyFileName": false,
+    "checkInvalidKey": true,
+    "checkSiteMap": true,
+    "uploadWithSourceMap": true,
+    "compileHotReLoad": false,
+    "lazyloadPlaceholderEnable": false,
+    "useMultiFrameRuntime": true,
+    "useApiHook": true,
+    "useApiHostProcess": true,
     "babelSetting": {
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
     },
-    "urlCheck": false,
-    "compileWorklet": false,
-    "uglifyFileName": false,
+    "enableEngineNative": false,
+    "useIsolateContext": true,
+    "userConfirmedBundleSwitch": false,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
     "disableUseStrict": false,
+    "minifyWXML": true,
+    "showES6CompileOption": false,
     "useCompilerPlugins": false,
+    "compileWorklet": false,
+    "localPlugins": false,
     "condition": false
   },
-  "simulatorType": "wechat",
-  "simulatorPluginLibVersion": {},
+  "compileType": "miniprogram",
+  "libVersion": "3.5.0",
+  "appid": "wx3e6ba6a100ef2b1e",
+  "projectname": "fandazi-week2-preview",
   "condition": {},
-  "srcMiniprogramRoot": "./",
-  "editorSetting": {
-    "tabIndent": "insertSpaces",
-    "tabSize": 2
-  }
+  "simulatorPluginLibVersion": {},
+  "editorSetting": {}
 }

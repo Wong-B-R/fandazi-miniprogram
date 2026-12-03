@@ -1,0 +1,111 @@
+<nav-bar title="饭局广场" />
+
+<view class="page">
+  <view class="container">
+    <view class="preview-notice">合并预览 · 本地演示数据</view>
+    <view class="hero">
+      <view class="hero-left">
+        <view class="hero-title">今天，和谁一起吃？</view>
+        <view class="hero-sub">深圳大学 · 粤海校区</view>
+        <view class="hero-badge">校园认证，更安心</view>
+      </view>
+      <image class="hero-img" src="/assets/illustrations/bowl.png" mode="aspectFit" />
+    </view>
+
+    <view class="search-row">
+      <view class="search-box">
+        <image class="search-icon" src="/assets/icons/search.png" mode="aspectFit" />
+        <input
+          class="search-input"
+          placeholder="搜食堂、窗口或同学"
+          placeholder-class="search-ph"
+          value="{{keyword}}"
+          confirm-type="search"
+          bindinput="onSearch"
+        />
+      </view>
+      <button class="create-btn" bindtap="onCreate">
+        <image class="create-icon" src="/assets/icons/plus.png" mode="aspectFit" />
+        <text>发起饭局</text>
+      </button>
+    </view>
+
+    <view class="filter-bar">
+      <view class="filter-chip {{filters.time ? 'active' : ''}}" bindtap="onOpenFilter">
+        <text>{{labels.time}}</text>
+        <image class="chip-arrow" src="/assets/icons/chevron_down.png" mode="aspectFit" />
+      </view>
+      <view class="filter-chip {{filters.canteen ? 'active' : ''}}" bindtap="onOpenFilter">
+        <text>{{labels.canteen}}</text>
+        <image class="chip-arrow" src="/assets/icons/chevron_down.png" mode="aspectFit" />
+      </view>
+      <view class="filter-chip {{filters.taste ? 'active' : ''}}" bindtap="onOpenFilter">
+        <text>{{labels.taste}}</text>
+        <image class="chip-arrow" src="/assets/icons/chevron_down.png" mode="aspectFit" />
+      </view>
+      <view class="filter-icon" bindtap="onOpenFilter">
+        <image class="filter-img" src="/assets/icons/filter.png" mode="aspectFit" />
+        <view class="filter-dot" wx:if="{{activeCount > 0}}">{{activeCount}}</view>
+      </view>
+    </view>
+
+    <view class="active-row" wx:if="{{filters.onlyOpen}}">
+      <text class="active-text">只看报名中 · {{total}} 场</text>
+      <view class="active-clear" bindtap="onClearOnlyOpen">清除</view>
+    </view>
+
+    <view class="result-count" wx:if="{{!loading && !error}}">为你找到 {{total}} 场饭局</view>
+
+    <block wx:if="{{loading}}">
+      <view class="skeleton" wx:for="{{skeletons}}" wx:key="*this">
+        <view class="sk-line sk-time"></view>
+        <view class="sk-line sk-place"></view>
+        <view class="sk-line sk-tags"></view>
+        <view class="sk-line sk-bottom"></view>
+      </view>
+    </block>
+
+    <block wx:elif="{{error}}">
+      <empty-state
+        type="error"
+        title="饭局列表加载失败"
+        desc="请检查网络连接后重试，已加载的内容不会丢失。"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </block>
+
+    <block wx:elif="{{items.length === 0}}">
+      <empty-state
+        title="暂时没有符合条件的饭局"
+        desc="换个时间或食堂，再找找饭搭子吧"
+        actionText="重置筛选"
+        bind:action="onReset"
+      />
+    </block>
+
+    <block wx:else>
+      <dinner-card
+        wx:for="{{items}}"
+        wx:key="id"
+        item="{{item}}"
+        bind:tap="onCardTap"
+      />
+      <view class="load-more" wx:if="{{hasMore}}" bindtap="onLoadMore">加载更多</view>
+      <view class="load-end" wx:if="{{!hasMore && items.length > 0}}">已经到底啦</view>
+    </block>
+  </view>
+</view>
+
+
+
+<filter-sheet
+  visible="{{filterVisible}}"
+  value="{{filters}}"
+  canteens="{{canteens}}"
+  tastes="{{tastes}}"
+  bind:apply="onFilterApply"
+  bind:close="onFilterClose"
+/>
+
+<toast visible="{{toast.visible}}" text="{{toast.text}}" />

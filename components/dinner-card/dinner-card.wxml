@@ -1,0 +1,27 @@
+<view class="dc {{item.full ? 'dc-full' : ''}}" bindtap="onTap">
+  <view class="dc-top">
+    <view class="dc-time">{{item.timeText}}</view>
+    <status-tag text="{{item.statusText}}" tone="{{item.tone}}" />
+  </view>
+
+  <view class="dc-place">{{item.place}}</view>
+
+  <view class="dc-tags">
+    <text class="tag" wx:for="{{item.tags}}" wx:key="*this">{{item}}</text>
+    <text class="tag tag-joined" wx:if="{{item.isJoined}}">已加入</text>
+  </view>
+
+  <view class="dc-bottom">
+    <view class="dc-host">
+      <image class="dc-avatar" src="{{item.hostAvatar}}" mode="aspectFill" />
+      <text class="dc-hostname">{{item.hostName}}发起</text>
+    </view>
+    <view class="dc-right">
+      <text class="dc-count">{{item.countText}}</text>
+      <view class="dc-link">
+        <text>查看详情</text>
+        <image class="dc-arrow" src="/assets/icons/chevron_right.png" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+</view>

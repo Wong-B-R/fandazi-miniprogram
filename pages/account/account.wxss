@@ -1,0 +1,43 @@
+@import "../../styles/chen.wxss";
+.account-page { padding-top: 40rpx; }
+.profile-hero { display: flex; flex-direction: column; align-items: center; padding: 12rpx 0 38rpx; }
+.avatar { display: flex; align-items: center; justify-content: center; width: 124rpx; height: 124rpx; border-radius: 42rpx; color: #fff; background: #008879; box-shadow: 0 12rpx 28rpx rgba(0,136,121,.18); font-size: 50rpx; font-weight: 700; }
+.profile-name-row { display: flex; align-items: center; gap: 14rpx; margin-top: 22rpx; }
+.profile-name { font-size: 38rpx; font-weight: 700; }
+.demo-badge { padding: 5rpx 12rpx; border-radius: 10rpx; color: #008879; background: #E3F3EE; font-size: 20rpx; }
+.profile-subtitle { margin-top: 9rpx; color: #71837F; font-size: 24rpx; }
+.identity-card, .credit-card { padding: 28rpx; margin-bottom: 22rpx; }
+.card-title { color: #183D38; font-size: 29rpx; font-weight: 700; }
+.card-title-row { display: flex; align-items: center; justify-content: space-between; }
+.card-caption { color: #899793; font-size: 21rpx; }
+.identity-row { display: flex; align-items: center; justify-content: space-between; gap: 18rpx; min-height: 90rpx; border-bottom: 1rpx solid #EDF2F0; }
+.identity-row:first-of-type { margin-top: 14rpx; }
+.identity-left { display: flex; align-items: center; gap: 15rpx; color: #3B5752; font-size: 25rpx; }
+.identity-icon { display: flex; align-items: center; justify-content: center; width: 42rpx; height: 42rpx; border-radius: 14rpx; color: #008879; background: #EAF5F1; font-size: 19rpx; }
+.identity-value { text-align: right; font-size: 24rpx; }
+.identity-value.ok { color: #008879; }
+.identity-value.bad { color: #BC5145; }
+.access-summary { margin-top: 22rpx; padding: 17rpx 20rpx; border-radius: 16rpx; font-size: 23rpx; line-height: 1.6; }
+.access-summary.success { color: #00796C; background: #E9F5F0; }
+.access-summary.warning { color: #9B4A41; background: #FAEEEA; }
+.stats-row { display: flex; align-items: center; justify-content: space-around; margin: 30rpx 0 24rpx; }
+.stat { flex: 1; text-align: center; }
+.stat-value, .stat-label { display: block; }
+.stat-value { color: #183D38; font-size: 48rpx; font-weight: 700; }
+.stat-label { margin-top: 6rpx; color: #71837F; font-size: 22rpx; }
+.stat-divider { width: 1rpx; height: 64rpx; background: #E5ECE9; }
+.rule-note { padding: 17rpx 20rpx; border-radius: 16rpx; color: #6A7F79; background: #F5F8F7; font-size: 22rpx; line-height: 1.65; }
+.taste-list { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 22rpx; }
+.taste-tag { padding: 8rpx 17rpx; border-radius: 14rpx; color: #008879; background: #E9F5F0; font-size: 22rpx; }
+.taste-empty { margin-top: 20rpx; color: #899793; font-size: 23rpx; }
+.menu-card { overflow: hidden; }
+.menu-row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 112rpx; padding: 22rpx 28rpx; border-radius: 0; background: #fff; text-align: left; }
+.menu-row + .menu-row { border-top: 1rpx solid #EDF2F0; }
+.menu-title, .menu-desc { display: block; }
+.menu-title { color: #183D38; font-size: 27rpx; font-weight: 600; }
+.menu-desc { margin-top: 7rpx; color: #81918D; font-size: 22rpx; }
+.menu-arrow { color: #8C9B97; font-size: 38rpx; }
+.refresh-btn { margin-top: 24rpx; color: #52706A; background: transparent; font-size: 25rpx; }
+.version { margin-top: 18rpx; color: #9AA7A3; text-align: center; font-size: 20rpx; }
+.inline-error { display: flex; justify-content: space-between; margin-bottom: 20rpx; padding: 18rpx 22rpx; border-radius: 18rpx; color: #A34840; background: #FAEAE7; font-size: 23rpx; }
+.inline-error text { color: #008879; }

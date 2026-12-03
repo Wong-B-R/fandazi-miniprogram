@@ -1,0 +1,6 @@
+<view class="empty">
+  <image class="empty-img" src="{{type === 'error' ? '/assets/icons/refresh.png' : '/assets/illustrations/bowl.png'}}" mode="aspectFit" />
+  <view class="empty-title">{{title}}</view>
+  <view class="empty-desc">{{desc}}</view>
+  <button wx:if="{{actionText}}" class="empty-btn" bindtap="onAction">{{actionText}}</button>
+</view>

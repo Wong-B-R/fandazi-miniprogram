@@ -1,0 +1,42 @@
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.nav-inner {
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 20rpx;
+  position: relative;
+}
+
+.nav-side {
+  width: 160rpx;
+  display: flex;
+  align-items: center;
+}
+
+.nav-side.right {
+  justify-content: flex-end;
+}
+
+.nav-back {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #183038;
+}
+
+.nav-spacer {
+  width: 100%;
+}

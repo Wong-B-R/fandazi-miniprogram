@@ -1,0 +1,14 @@
+<view wx:if="{{visible}}" class="jc-mask" catchtouchmove="noop" bindtap="onCancel">
+  <view class="jc-dialog" catchtap="noop">
+    <image class="jc-icon" src="/assets/illustrations/bowl.png" mode="aspectFit" />
+    <view class="jc-title">确认加入饭局？</view>
+    <view class="jc-desc">
+      加入后请按时参加，不足 1 小时退出会记录迟退，本周不扣信用分。
+      <text wx:if="{{lastSeat}}" class="jc-warn">这是最后一个名额，加入后即满员。</text>
+    </view>
+    <view class="jc-actions">
+      <button class="jc-cancel" bindtap="onCancel">取消</button>
+      <button class="jc-confirm {{loading ? 'loading' : ''}}" bindtap="onConfirm">{{loading ? '加入中…' : '确认加入'}}</button>
+    </view>
+  </view>
+</view>

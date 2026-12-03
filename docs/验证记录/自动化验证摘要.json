@@ -1,0 +1,39 @@
+{
+  "passed": 8,
+  "requestCount": 52,
+  "results": [
+    {
+      "name": "Real identity/profile/canteen responses accepted as OK",
+      "passed": true
+    },
+    {
+      "name": "Existing publish page -> canonical fields -> database-backed detail",
+      "passed": true
+    },
+    {
+      "name": "Square summaries use memberCount; actual dictionary IDs and server pagination",
+      "passed": true
+    },
+    {
+      "name": "Detail join -> personal joined list with correct ownership and member state",
+      "passed": true
+    },
+    {
+      "name": "Existing my page exits remotely and retains history; rejoin clears leftAt",
+      "passed": true
+    },
+    {
+      "name": "Backend field errors are mapped back to existing form field names",
+      "passed": true
+    },
+    {
+      "name": "Existing my page cancels remotely; detail and joined history agree",
+      "passed": true
+    },
+    {
+      "name": "Keyword search uses all canonical pages without a made-up backend endpoint",
+      "passed": true
+    }
+  ],
+  "scope": "Existing page controllers after API adaptations and real wx.request transport against live backend; Node wx UI shim, not WeChat rendering/real-device acceptance."
+}
