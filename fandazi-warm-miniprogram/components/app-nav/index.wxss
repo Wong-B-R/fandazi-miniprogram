@@ -1,0 +1,14 @@
+.top { background: #fff7e9; color: #3a2118; }
+.bar { display: flex; align-items: center; position: relative; padding: 0 34rpx; }
+.brand-mark { width: 66rpx; height: 66rpx; border-radius: 22rpx; background: #9f351e; display: flex; align-items: center; justify-content: center; }
+.brand-mark image { width: 40rpx; height: 40rpx; }
+.brand-name { margin-left: 20rpx; font-size: 39rpx; font-weight: 700; }
+.back { box-sizing: border-box; width: 66rpx; height: 66rpx; border-radius: 21rpx; background: #fffcf5; border: 1rpx solid #eed7bd; display: flex; align-items: center; justify-content: center; z-index: 1; }
+.back image { width: 36rpx; height: 36rpx; }
+.title { position: absolute; left: 132rpx; right: 132rpx; text-align: center; font-size: 33rpx; font-weight: 700; }
+.bottom { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; padding: 12rpx 0 calc(12rpx + env(safe-area-inset-bottom)); background: #fffcf5; border-top: 1rpx solid #eed7bd; color: #785b47; }
+.tab { flex: 1; text-align: center; font-size: 22rpx; }
+.tab-mark { display: flex; align-items: center; justify-content: center; width: 92rpx; height: 47rpx; border-radius: 30rpx; margin: 0 auto 4rpx; }
+.tab-mark image { width: 38rpx; height: 38rpx; }
+.selected { color: #9f351e; font-weight: 700; }
+.selected .tab-mark { background: #fae8cf; }

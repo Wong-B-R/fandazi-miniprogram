@@ -1,0 +1,77 @@
+<template name="food-photo">
+  <view class="food-slot {{variant || ''}}">
+    <image class="picture" mode="aspectFill" src="{{photo}}" wx:if="{{photo}}" />
+    <image class="picture-icon" src="/assets/icons/photo-muted.png" wx:else />
+    <text wx:if="{{!photo && variant === 'large-slot'}}" class="muted small">暂无图片</text>
+  </view>
+</template>
+
+<template name="dish-row">
+  <view class="card row dish-row" bindtap="openDish" data-id="{{item.id}}" aria-role="button">
+    <template is="food-photo" data="{{photo: item.photo, variant: compact ? 'small-slot' : ''}}" />
+    <view class="grow">
+      <text class="card-title block">{{item.name}}</text>
+      <text class="small muted block">{{item.place}}</text>
+      <text wx:if="{{!compact}}" class="small accent strong block">{{item.ratingText}}</text>
+    </view>
+    <image class="icon small-icon" src="/assets/icons/right.png" />
+  </view>
+</template>
+
+<template name="meal-row">
+  <view class="card row meal-row">
+    <view class="tile-icon"><image class="icon" src="/assets/icons/bowl.png" /></view>
+    <view class="grow">
+      <text class="card-title block">{{item.name}}</text>
+      <text class="small muted block compact-top">{{item.when}}　{{item.place}}</text>
+      <view class="row spread row-end">
+        <text wx:if="{{item.status === 'cancelled' || item.status === 'ended'}}" class="chip soft-chip">{{item.statusText}}</text>
+        <text wx:else class="chip {{item.full ? 'alert' : 'good'}}">{{item.memberCount}} / {{item.capacity}} 人</text>
+        <button class="btn slim light" data-id="{{item.id}}" bindtap="openMeal">查看详情</button>
+      </view>
+    </view>
+  </view>
+</template>
+
+<template name="meal-hero">
+  <view class="hero meal-hero {{gather ? 'gather-hero' : ''}}">
+    <image class="hero-art" src="/assets/art/hero-meal.png" mode="aspectFit" />
+    <view class="hero-content">
+      <text class="chip paper-chip">{{meal.when}}</text>
+      <text class="hero-title">{{meal.name === '周五中午一起吃鸡腿' ? '周五中午\n一起吃鸡腿' : meal.name}}</text>
+    </view>
+    <text class="hero-content hero-sub">{{gather ? '已加入　' + meal.memberCount + ' / ' + meal.capacity + ' 人' : meal.place + (meal.joined ? ' · 已加入' : '')}}</text>
+    <text wx:if="{{!gather}}" class="chip hero-count {{meal.status === 'cancelled' ? 'paper-chip' : (meal.full ? 'alert' : 'good')}}">{{meal.status === 'cancelled' ? '已取消' : meal.memberCount + ' / ' + meal.capacity + ' 人'}}</text>
+  </view>
+</template>
+
+<template name="meal-summary">
+  <view class="card row entry-row">
+    <view class="tile-icon"><image class="icon" src="/assets/icons/clock.png" /></view>
+    <view class="grow">
+      <text class="card-title block">{{meal.name}}</text>
+      <text class="small muted block">{{meal.when}}　{{meal.place}}</text>
+    </view>
+  </view>
+</template>
+
+<template name="review-card">
+  <view class="card">
+    <view class="row">
+      <view class="avatar">{{review.initial}}</view>
+      <view class="grow"><text class="strong small">{{review.author}}</text><text class="muted micro">　{{review.when}}</text></view>
+      <text class="accent small strong no-wrap">{{review.starsText}}</text>
+    </view>
+    <text wx:if="{{review.text}}" class="block body compact-top">{{review.text}}</text>
+    <view wx:if="{{review.photos.length}}" class="row compact-top">
+      <image wx:for="{{review.photos}}" wx:for-item="path" wx:key="*this" class="review-thumb" src="{{path}}" mode="aspectFill" bindtap="showReviewPhoto" data-src="{{path}}" data-all="{{review.photos}}" />
+    </view>
+  </view>
+</template>
+
+<template name="empty">
+  <view class="card empty">
+    <view class="tile-icon"><image class="icon" src="{{'/assets/icons/' + (icon || 'bowl') + '.png'}}" /></view>
+    <text class="small muted">{{message}}</text>
+  </view>
+</template>

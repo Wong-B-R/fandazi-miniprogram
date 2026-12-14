@@ -1,0 +1,20 @@
+.meet-hero { background:linear-gradient(110deg,#ffe9bb,#ffc46a);border-color:#f1b064;padding:20rpx; }
+.meet-food {width:145rpx;height:145rpx;flex-shrink:0;}
+.meet-no {font-size:82rpx;font-weight:800;line-height:1.08;}
+.meet-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14rpx;}
+.meet-log {height:calc(100vh - 1230rpx - env(safe-area-inset-bottom));min-height:280rpx;}
+.meet-log.readonly {height:60vh;}
+.meet-bar {padding:16rpx 22rpx;font-size:25rpx;overflow-wrap:anywhere;}
+.meet-panel {padding:22rpx;gap:12rpx;}
+.meet-tab {text-align:center;flex:1;padding:15rpx 0;color:var(--muted);border-bottom:5rpx solid transparent;}
+.meet-tab.chosen {font-weight:bold;color:var(--red);border-color:#e9782f;}
+.meet-phrase {min-height:76rpx;padding:12rpx 3rpx;font-size:25rpx;color:var(--soft);}
+.meet-full {position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:env(safe-area-inset-top) 34rpx env(safe-area-inset-bottom);background:linear-gradient(140deg,#ffcf73,#ff913d);}
+.meet-board {width:100%;border-radius:55rpx;font-size:64rpx;padding:3vh 18rpx;}
+.meet-full .btn {width:70%;}
+.meet-big {width:450rpx;height:25vh;display:block;margin:auto;}
+.meet-digits {font-size:258rpx;line-height:1.12;font-weight:800;border-bottom:2rpx solid var(--line);padding-bottom:22rpx;margin-bottom:20rpx;}
+.meet-options {height:48vh;margin:12rpx 0;}
+.meet-leaves {width:80rpx;height:72rpx;}
+.meet-chips {display:flex;gap:10rpx;flex-wrap:wrap;margin:10rpx 0 16rpx;}
+.meet-chips .btn {flex:1 0 29%;min-height:68rpx;font-size:24rpx;padding:7rpx;}

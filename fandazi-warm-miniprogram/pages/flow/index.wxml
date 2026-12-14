@@ -1,0 +1,7 @@
+<app-nav title="{{title}}" active="{{active}}" />
+<view class="wrap {{active ? 'with-tab' : ''}} {{screen === 'gather' ? 'with-dock' : ''}}">
+  <include src="./meals.wxml" />
+  <include src="./food.wxml" />
+  <include src="./personal.wxml" />
+</view>
+<app-nav wx:if="{{active}}" mode="footer" active="{{active}}" />

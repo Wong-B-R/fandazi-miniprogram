@@ -1,0 +1,2 @@
+.sheet .heading { font-size: 42rpx; }
+.sheet .option { min-height: 64rpx; }

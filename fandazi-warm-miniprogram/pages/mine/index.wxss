@@ -1,0 +1,7 @@
+.profile-card { position: relative; overflow: hidden; padding: 31rpx 27rpx; background: linear-gradient(110deg, #a13b24, #d06435); border-color: #d3845a; color: #fff9ee; }
+.profile-card > view { position: relative; }
+.profile-avatar { width: 112rpx; height: 112rpx; flex-basis: 112rpx; border-radius: 37rpx; background: #f7caa1; font-size: 43rpx; }
+.profile-caption { color: #ffe8c8; }
+.profile-chip { background: #ffe8c7; color: #3a2118; padding: 17rpx 22rpx; border-radius: 29rpx; margin-top: 27rpx; min-height: 130rpx; gap: 22rpx; }
+.credit { font-size: 45rpx; line-height: 1.15; font-weight: 700; color: #792717; }
+.profile-chip > view:first-child { width: 140rpx; }

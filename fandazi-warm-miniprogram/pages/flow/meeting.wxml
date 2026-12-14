@@ -1,0 +1,89 @@
+<block wx:if="{{screen==='chat' || screen==='gather'}}">
+  <view wx:if="{{!meal || !meal.joined || meal.chatClosed}}" class="card">{{meal.chatClosed?'本场群聊已关闭，集合牌已失效。':'加入饭局后可以查看集合安排。'}}</view>
+  <view wx:elif="{{screen==='gather' && !meal.sign}}" class="card">饭局已结束，集合牌已失效。</view>
+  <view wx:else class="stack">
+    <view wx:if="{{meal.sign}}" class="card meet-hero row">
+      <image class="meet-food" src="/assets/art/{{meal.sign.art}}.{{meal.sign.art==='leg'?'svg':'png'}}" mode="aspectFit"/>
+      <view class="grow"><text class="accent strong block">{{meal.sign.name}}</text><text class="meet-no block">{{meal.sign.no}}</text><text class="micro muted">全员共用 · 认准图案和编号</text></view>
+      <button class="btn main slim" bindtap="showSign">展示集合牌</button>
+    </view>
+    <block wx:if="{{screen==='gather'}}">
+      <view class="card"><text class="block small accent strong">约定集合点</text><text class="block card-title compact-top">{{meal.hallName}} · {{meal.spot}}</text><text class="small muted">{{meal.when}}</text></view>
+      <view class="card {{pinned?'warm':''}}"><text class="accent small strong block">最新座位位置</text>
+        <view wx:if="{{pinned}}" data-id="{{pinned.id}}" bindtap="inspectPoint"><text class="block card-title">{{pinned.point.label}}</text><text class="small muted">{{pinned.point.detail}}　{{pinned.name}} · {{pinned.clock}} 分享</text></view>
+        <view wx:else><text class="block strong">还没有人确认座位</text><text class="small muted">成员可分享位置，由发起人确认</text></view>
+      </view>
+      <view class="row spread"><text class="section-title">成员进度</text><text class="accent strong">{{arrived}} / {{meal.memberCount}} {{arrived===meal.memberCount?'全员到齐':'人已到达'}}</text></view>
+      <view class="card meet-grid">
+        <view wx:for="{{meal.members}}" wx:key="userId" class="row"><view class="avatar ava-{{item.tone}}">{{item.initial}}</view><view class="grow"><text class="small strong block">{{item.userId===profile.id?'我':item.name}}{{item.userId===meal.hostId?' · 发起人':''}}</text><text class="small muted" style="{{item.progress==='已到达'?'color:#2c664d':''}}">{{item.progress}}</text></view></view>
+      </view>
+      <view class="action-row"><button class="btn light" bindtap="openPosition">分享位置</button><button class="btn light" bindtap="openChat">进入群聊</button></view>
+      <view class="dock action-row">
+        <block wx:if="{{checked==='arrived'}}"><text class="strong grow">已通知大家，你到了</text><button class="btn main" bindtap="openMyMeals" data-tab="{{meal.hosting?'hosting':'joined'}}">查看饭局记录</button></block>
+        <block wx:else><button class="btn light" bindtap="checkIn" data-action="going" disabled="{{checked==='going'}}">{{checked==='going'?'已出发':'我出发了'}}</button><button class="art-action drum" bindtap="checkIn" data-action="arrived"><image src="/assets/art/button-drum.png" mode="scaleToFill"/><text>我到了</text></button></block>
+      </view>
+    </block>
+    <block wx:else>
+      <view wx:if="{{meal.sign}}" class="card row meet-bar" data-screen="gather" data-id="{{meal.id}}" bindtap="go"><image class="icon" src="/assets/icons/pin.png"/><view class="grow"><text class="strong block">{{meal.name}}</text><text class="micro muted">{{meal.hallName}} · {{meal.spot}}</text></view><text class="small accent">查看集合点 〉</text></view>
+      <view wx:else class="card">{{meal.name}} · 已结束，仅可回看消息</view>
+      <view wx:if="{{pinned}}" class="card warm meet-bar" data-id="{{pinned.id}}" bindtap="inspectPoint"><text class="strong accent">最新座位　</text>{{pinned.point.label}} {{pinned.point.detail}}</view>
+      <scroll-view scroll-y class="meet-log {{!meal.sign?'readonly':''}}" scroll-into-view="{{chatAnchor}}">
+        <view wx:if="{{!chats.length}}" class="center muted small spaced">你已加入群聊，和大家打个招呼吧</view>
+        <view class="chat-line {{item.own?'own':''}}" wx:for="{{chats}}" wx:key="id" id="chat-{{item.id}}">
+          <view class="avatar ava-{{item.own?2:0}}">{{item.initial}}</view>
+          <view class="chat-content"><text class="micro muted">{{item.own?'我':item.name}} · {{item.clock}}</text>
+            <view class="chat-bubble">{{item.text}}
+              <block wx:if="{{item.point}}"><text class="small muted block">{{item.point.detail}}</text><button class="btn light slim compact-top" data-id="{{item.id}}" bindtap="inspectPoint">{{pinned.id===item.id?'已置顶 · 查看位置':'查看位置'}}</button></block>
+              <button wx:if="{{item.phraseCode==='G1_2' && meal.sign}}" class="btn main slim compact-top" bindtap="showSign">立即展示</button>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="center micro muted">仅本局成员可见 · 饭局结束 24 小时后关闭</view>
+      <view wx:if="{{meal.sign}}" class="card stack meet-panel">
+        <view class="action-row"><button class="btn main" bindtap="openPosition">分享位置</button><button class="btn quiet" bindtap="showSign">集合牌</button></view>
+        <view class="row spread"><view wx:for="{{groups}}" wx:key="name" class="meet-tab {{group==index?'chosen':''}}" data-key="group" data-id="{{index}}" bindtap="onChoice">{{item.name}}</view></view>
+        <view class="meet-grid"><button wx:for="{{groups[group].items}}" wx:key="code" class="btn light meet-phrase" data-code="{{item.code}}" bindtap="pickQuick" disabled="{{(item.code==='G0_0' && checked!=='') || (item.code==='G0_1' && checked==='arrived')}}">{{item.text}}</button></view>
+      </view>
+    </block>
+  </view>
+</block>
+<view wx:if="{{sheet==='sign' && meal.sign}}" class="meet-full" bindtap="closeSheet">
+  <view class="card center meet-board"><image class="meet-big" mode="aspectFit" src="/assets/art/{{meal.sign.art}}.{{meal.sign.art==='leg'?'svg':'png'}}"/><text class="block accent strong">{{meal.sign.name}}</text><text class="block meet-digits">{{meal.sign.no}}</text><text class="card-title block">{{meal.name}}</text><text class="small muted">{{meal.hallName}} · {{meal.when}}</text></view>
+  <text class="strong small">举起手机，让饭搭子看到你的集合牌</text><button class="btn light">收起集合牌</button>
+</view>
+<view wx:if="{{sheet==='position' || sheet==='late' || sheet==='inspect'}}" class="overlay bottom-sheet" bindtap="closeSheet">
+  <view class="sheet" catchtap="noop">
+    <view class="row spread"><text class="section-title">{{sheet==='position'?(screen==='create'?'设置集合点':'分享位置'):sheet==='late'?'预计迟到多久？':'位置详情'}}</text><text class="text-action" bindtap="closeSheet">取消</text></view>
+    <block wx:if="{{sheet==='position'}}">
+      <scroll-view scroll-y class="meet-options">
+        <view class="row spread"><text class="card-title">{{picker.hall}}</text><image class="meet-leaves" src="/assets/art/greens.png"/></view>
+        <view wx:for="{{picker.rows}}" wx:for-item="part" wx:key="key">
+          <text wx:if="{{part.title}}" class="block strong small compact-top">{{part.title}}</text>
+          <view class="meet-chips"><button wx:for="{{part.choices}}" wx:key="value" class="btn slim {{item.active?'main':'light'}}" data-key="{{part.key}}" data-value="{{item.value}}" bindtap="pickPart">{{item.text}}</button></view>
+        </view>
+      </scroll-view>
+      <view class="warm card meet-bar"><text class="accent small">预览　</text>{{picker.point.label}} {{picker.point.detail}}</view>
+      <button class="btn main compact-top" bindtap="confirmPoint">{{screen==='create'?'确认集合点':'发送到群聊'}}</button>
+    </block>
+    <block wx:elif="{{sheet==='late'}}">
+      <view class="meet-grid spaced"><button wx:for="{{lateOptions}}" wx:key="*this" class="btn {{late==item?'main':'light'}}" data-key="late" data-id="{{item}}" bindtap="onChoice">{{item}} 分钟</button></view>
+      <button class="btn main spaced" bindtap="sendLate">发送「我可能会迟到 {{late}} 分钟」</button>
+    </block>
+    <block wx:else>
+      <view class="card warm spaced"><text class="small block">{{selected.name}} · {{selected.clock}} 分享</text><text class="card-title block">{{meal.hallName}} · {{selected.point.label}}</text>{{selected.point.detail}}</view>
+      <text class="small muted block spaced">位置分享和置顶不会修改约定集合点。</text>
+      <button wx:if="{{meal.hosting && meal.sign && pinned.id!==selected.id}}" class="btn main spaced" bindtap="pinSeat">确认置顶为最新座位</button>
+      <button wx:else class="btn light spaced" bindtap="closeSheet">返回</button>
+    </block>
+  </view>
+</view>
+
+<view wx:if="{{sheet==='preview'}}" class="overlay bottom-sheet" bindtap="closeSheet">
+  <view class="sheet stack" catchtap="noop">
+    <text class="section-title">约定集合点</text>
+    <view class="card warm"><text class="strong block">{{meal.hallName}}</text><text class="card-title block spaced">{{meal.spot}}</text><text class="small muted block spaced">{{meal.fullTime}} · {{meal.name}}</text></view>
+    <text class="small muted">{{meal.chatClosed || meal.status==='ended'?'本局集合牌已失效':'加入后可查看集合牌和成员进度'}}</text>
+    <button class="btn main" bindtap="closeSheet">返回详情</button>
+  </view>
+</view>

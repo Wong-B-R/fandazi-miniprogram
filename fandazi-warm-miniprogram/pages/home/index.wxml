@@ -1,0 +1,23 @@
+<import src="/shared/cards.wxml" />
+<app-nav brand="{{true}}" />
+<view class="wrap with-tab stack">
+  <view class="hero home-hero">
+    <image class="hero-art" src="/assets/art/hero-home.png" mode="aspectFit" />
+    <view class="hero-content">
+      <text class="chip paper-chip">今日菜单</text>
+      <view class="hero-title"><text class="block">今天吃点</text><text class="block">热乎的</text></view>
+    </view>
+    <button class="btn slim light hero-cta" bindtap="openMenu">看看有什么菜</button>
+  </view>
+  <view class="card entry-row" bindtap="openSquare" aria-role="button">
+    <view class="tile-icon"><image class="icon" src="/assets/icons/users.png" /></view>
+    <view class="grow">
+      <text class="card-title block">附近有人约饭</text>
+      <text class="small muted block">{{nextMeal ? nextMeal.when + ' 有场' + (nextMeal.id === 'lunch' ? '鸡腿饭局' : '饭局') : '去饭局广场看看'}}</text>
+    </view>
+    <image class="icon small-icon" src="/assets/icons/right.png" />
+  </view>
+  <view class="row spread compact-top"><text class="section-title">菜品推荐</text><view class="text-action" bindtap="openMenu">全部菜品<image class="icon small-icon" src="/assets/icons/right.png" /></view></view>
+  <block wx:for="{{dishes}}" wx:key="id"><template is="dish-row" data="{{item: item, compact: index === 2}}" /></block>
+</view>
+<app-nav mode="footer" active="home" />

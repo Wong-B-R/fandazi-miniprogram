@@ -1,0 +1,8 @@
+{
+  "description": "饭搭子 Pixso 暖食版原生小程序",
+  "appid": "touristappid",
+  "projectname": "fandazi-warm-miniprogram",
+  "compileType": "miniprogram",
+  "libVersion": "3.5.0",
+  "setting": { "es6": true, "postcss": true, "minified": true, "checkSiteMap": true }
+}

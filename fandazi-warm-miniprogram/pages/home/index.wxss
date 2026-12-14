@@ -1,0 +1,2 @@
+.home-hero .hero-cta { min-height: 76rpx; padding: 13rpx 26rpx; }
+.home-hero .hero-title { line-height: 1.12; }
