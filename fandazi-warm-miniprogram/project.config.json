@@ -4,5 +4,33 @@
   "projectname": "fandazi-warm-miniprogram",
   "compileType": "miniprogram",
   "libVersion": "3.5.0",
-  "setting": { "es6": true, "postcss": true, "minified": true, "checkSiteMap": true }
+  "setting": {
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "checkSiteMap": true,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "enhance": false,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "simulatorPluginLibVersion": {},
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "editorSetting": {}
 }

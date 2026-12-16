@@ -20,7 +20,7 @@
       <view class="action-row"><button class="btn light" bindtap="openPosition">分享位置</button><button class="btn light" bindtap="openChat">进入群聊</button></view>
       <view class="dock action-row">
         <block wx:if="{{checked==='arrived'}}"><text class="strong grow">已通知大家，你到了</text><button class="btn main" bindtap="openMyMeals" data-tab="{{meal.hosting?'hosting':'joined'}}">查看饭局记录</button></block>
-        <block wx:else><button class="btn light" bindtap="checkIn" data-action="going" disabled="{{checked==='going'}}">{{checked==='going'?'已出发':'我出发了'}}</button><button class="art-action drum" bindtap="checkIn" data-action="arrived"><image src="/assets/art/button-drum.png" mode="scaleToFill"/><text>我到了</text></button></block>
+        <block wx:else><button class="btn light" bindtap="checkIn" data-action="going" disabled="{{checked==='going'}}">{{checked==='going'?'已出发':'我出发了'}}</button><button class="btn arrival" bindtap="checkIn" data-action="arrived"><image class="arrival-leg" src="/assets/art/leg.svg" mode="aspectFit"/><text>我到了</text></button></block>
       </view>
     </block>
     <block wx:else>

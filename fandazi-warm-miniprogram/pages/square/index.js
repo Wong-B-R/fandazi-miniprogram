@@ -7,6 +7,7 @@ const defaults = () => ({ period: 'all', hall: 'all', openOnly: false })
 Page({
   data: { meals: [], filter: defaults(), draft: defaults(), status: '', activeSort: 'soon', sortText: orders[0].short, halls: [], foodTimes, orders, sheet: '' },
   onShow() { this.load() },
+  refreshList() { this.load(); view.toast('饭局列表已刷新') },
   load() {
     const state = store.read()
     const filter = this.data.filter

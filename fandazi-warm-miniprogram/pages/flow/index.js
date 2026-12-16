@@ -7,7 +7,7 @@ const pageTitles = {
   create: '发起饭局', detail: '饭局详情', chat: '饭局群聊', gather: '饭局集合', 'my-meals': '我的饭局',
   menu: '菜品与评价', dish: '菜品详情', 'pick-dish': '评价菜品', review: '写评价', 'my-reviews': '我的评价',
   messages: '消息', reminder: '开饭提醒', login: '登录饭搭子', verification: '校园认证',
-  credit: '我的信用', crowd: '食堂人流', 'crowd-report': '上报人流'
+  credit: '我的信用'
 }
 const minePages = ['my-meals', 'my-reviews', 'messages', 'verification', 'credit']
 const mealPages = ['detail', 'chat', 'gather', 'reminder', 'pick-dish']
@@ -17,17 +17,24 @@ const checkTypes = ['学生证', '校园卡']
 const starText = ['', '不太满意', '还有改进空间', '还可以', '很好吃', '非常好吃']
 const readEvents = { detail: 'detail', join: 'detail', cancel: 'detail', reminder: 'gather', cert: 'verification' }
 
+function conflictText(state, startsAt) {
+  const other = store.scheduleConflict(state, startsAt)
+  if (!other) return ''
+  const end = other.startsAt + store.MEAL_DURATION
+  const until = time.isoDate(end) === time.isoDate(other.startsAt) ? time.clock(end) : '次日 ' + time.clock(end)
+  return '与「' + other.name + '」时间重叠（' + time.slotTime(other.startsAt, true) + ' 至 ' + until + '）。两场饭局的开始时间需至少相隔 75 分钟。'
+}
+
 Page({
   data: {
-    screen: '', title: '', active: '', sheet: '', modal: '', levels: view.levels,
+    screen: '', title: '', active: '', sheet: '', modal: '',
     profile: null, meal: null, dish: null, chats: [], documentKinds: checkTypes, starOptions,
     dishes: [], reviews: [], halls: [], windows: [], activeMeals: [], history: [],
     historyTab: 'joined', currentOnly: false, messageTab: 'all', menuHall: 'lishan', menuWindow: 'all',
-    crowdHall: 'lishan', crowdFloor: 'all', sortReview: 'newest', selectedDish: '', selectedWindow: '',
+    sortReview: 'newest', selectedDish: '', selectedWindow: '',
     form: { name: '周五中午一起吃鸡腿', date: time.isoDate(time.nextDay(5, 12, 10)), time: '12:10', hallId: 'lishan', windowId: 'crispy', spot: '三楼楼梯口', capacity: 4, notes: '' },
     windowDraft: { hallId: '', hallName: '', floor: '三楼', name: '' },
     remindOptions, remindChoice: 10, rememberSaved: false,
-    crowdForm: { hallId: 'lishan', windowId: 'crispy', level: 'low' },
     reviewForm: { stars: 0, text: '', photos: [] }, starLabel: '',
     documentKind: '学生证', documentPhoto: '', phone: '', code: '', cooldown: 0, smsSent: false, loginError: '',
     groups:meeting.groups, group:0, lateOptions:meeting.minutes, late:5, checked: '', dialog: null, from: ''
@@ -40,26 +47,16 @@ Page({
     const patch = { screen, title: pageTitles[screen], active: minePages.includes(screen) || options.from === 'mine' ? 'mine' : '', from: options.from || '' }
     if (screen === 'create') {
       const point = meeting.picker(state,'lishan',{kind:'公共设施',distance:'旁边'}).point
-      patch.form = {...this.data.form,point,spot:point.label}
+      patch.form = {...this.data.form,date:time.isoDate(time.nextDay(5,12,10)),point,spot:point.label}
     }
     if (screen === 'my-meals') patch.historyTab = options.tab === 'hosting' ? 'hosting' : 'joined'
     if (screen === 'menu' && options.hall) patch.menuHall = options.hall
     if (screen === 'pick-dish') patch.selectedDish = options.dish || ''
-    if (screen === 'crowd' && options.hall) patch.crowdHall = options.hall
-    if (screen === 'crowd-report' && options.hall) {
-      const w = state.windows.find(item => item.hallId === options.hall)
-      patch.crowdForm = { hallId: options.hall, windowId: w ? w.id : '', level: 'low' }
-    }
     if (screen === 'reminder' && state.profile) {
       const previous = state.reminders.find(r => r.mealId === options.id && r.userId === state.profile.id)
       if (previous) patch.remindChoice = previous.minutes
     }
-    if (screen === 'review' && state.profile) {
-      const previous = state.reviews.find(r => r.userId === state.profile.id && r.dishId === options.id && (r.mealId || '') === (options.meal || ''))
-      if (previous) { patch.reviewForm = { stars: previous.stars, text: previous.text, photos: previous.photos }; patch.starLabel = starText[previous.stars] }
-    }
     if (screen === 'detail' && options.published === '1') patch.modal = 'created'
-    if (screen === 'dish' && options.posted === '1') patch.posted = true
     this.setData(patch)
   },
   onShow() {
@@ -89,7 +86,6 @@ Page({
     if (screen === 'my-meals' || screen === 'credit') Object.assign(patch, this.personalMeals(state))
     if (['menu', 'dish', 'review', 'my-reviews', 'pick-dish'].includes(screen)) Object.assign(patch, this.dishData(state))
     if (screen === 'messages') Object.assign(patch, this.messageData(state))
-    if (screen === 'crowd' || screen === 'crowd-report') Object.assign(patch, this.crowdData(state))
     this.setData(patch)
   },
   mealData(state) {
@@ -109,16 +105,18 @@ Page({
     // 置顶座位是本局当前信息，重入时不必回看旧群聊。
     const source=meal.pin && meal.sign && (state.chat[meal.id]||[]).find(m=>m.id===meal.pin.messageId)
     const pinned=source ? {...source,clock:time.clock(source.time)} : null
-    return { meal, chats, selectedWindow, checked: checked ? checked.action : '', arrived,pinned:pinned||null }
+    const conflict = !meal.joined && meal.status === "open" ? conflictText(state, meal.startsAt) : ""
+    return { conflict, meal, chats, selectedWindow, checked: checked ? checked.action : '', arrived,pinned:pinned||null }
   },
   createData(state) {
     const hall = state.halls.find(h => h.id === this.data.form.hallId)
     const choices = state.windows.filter(w => w.hallId === this.data.form.hallId).map(w => view.windowView(state, w))
-    return { formHall: hall, formWindows: choices, formWindow: choices.find(w => w.id === this.data.form.windowId), today: time.isoDate(Date.now()) }
+    const conflict = conflictText(state, time.fromInput(this.data.form.date, this.data.form.time))
+    return { conflict, formHall: hall, formWindows: choices, formWindow: choices.find(w => w.id === this.data.form.windowId), today: time.isoDate(Date.now()) }
   },
   personalMeals(state) {
     if (!state.profile) return { activeMeals: [], history: [], creditEntries: [] }
-    const meals = state.meals.map(m => view.mealView(state, m)).filter(m => this.data.historyTab === 'hosting' ? m.hosting : (m.joined || m.left) && !m.hosting)
+    const meals = state.meals.map(m => view.mealView(state, m)).filter(m => this.data.historyTab === 'hosting' ? m.hosting : m.joined || m.left)
     const current = m => !m.left && ['open', 'full', 'running'].includes(m.status)
     const creditEntries = state.meals.filter(m => m.exits.some(exit => exit.userId === state.profile.id)).map(m => {
       const exit = m.exits.find(x => x.userId === state.profile.id)
@@ -164,22 +162,6 @@ Page({
       }).sort((a,b)=>b.stamp-a.stamp)
     return { notifications, threads }
   },
-  crowdData(state) {
-    const hallId = this.data.screen === 'crowd' ? this.data.crowdHall : this.data.crowdForm.hallId
-    const currentHall = state.halls.find(h => h.id === hallId) || state.halls[0]
-    const allWindows = state.windows.filter(w => w.hallId === currentHall.id).map(w => view.windowView(state, w))
-    const floors = [...new Set(allWindows.map(w => w.floor))]
-    const reports = allWindows.filter(w => this.data.crowdFloor === 'all' || w.floor === this.data.crowdFloor).map(w => {
-      const saved = state.crowd.find(r => r.windowId === w.id)
-      const level = saved ? view.levels.find(l => l.id === saved.level) : null
-      const minute = saved ? Math.max(0, Math.floor((Date.now() - saved.time) / 60000)) : 0
-      const age = minute ? `${minute} 分钟前` : '刚刚'
-      return { ...w, level, info: saved ? `${level.summary} · ${saved.author} ${age}上报` : '等待同学上报', reportTime: saved && saved.time }
-    })
-    const lowest = reports.find(r => r.level && r.level.id === 'low') || reports.find(r => r.level)
-    const latest = Math.max(0, ...reports.map(r => r.reportTime || 0))
-    return { currentHall, floors, reports, lowest, crowdTime: latest ? time.clock(latest) + ' 更新' : '暂无上报', reportWindows: allWindows, reportWindow: allWindows.find(w => w.id === this.data.crowdForm.windowId) }
-  },
   start(screen,options={},replace=false) {
     if(['chat','gather'].includes(screen) && ['chat','gather'].includes(this.data.screen)){
       const prev=getCurrentPages().slice(-2,-1)[0]
@@ -191,7 +173,11 @@ Page({
   closeModal() { this.setData({ modal: '', dialog: null }) },
   noop() {},
   openSheet(e) { this.setData({ sheet: e.currentTarget.dataset.sheet }) },
-  onInput(e) { this.setData({ [e.currentTarget.dataset.key]: e.detail.value }) },
+  onInput(e) {
+    const key = e.currentTarget.dataset.key
+    this.setData({ [key]: e.detail.value })
+    if (key === 'form.date' || key === 'form.time') this.refresh()
+  },
   onChoice(e) { this.setData({ [e.currentTarget.dataset.key]: e.currentTarget.dataset.id }) },
   go(e) { this.start(e.currentTarget.dataset.screen, { id: e.currentTarget.dataset.id, from: e.currentTarget.dataset.from, hall: e.currentTarget.dataset.hall }) },
   openDish(e) { this.start('dish', { id: e.currentTarget.dataset.id }) },
@@ -212,6 +198,7 @@ Page({
   },
   chooseFormHall(e) {
     const hallId = this.data.halls[Number(e.detail.value)].id
+    if (hallId === this.data.form.hallId) return
     const w = this.data.windows.find(i => i.hallId === hallId)
     this.setData({ 'form.hallId': hallId, 'form.point':null, 'form.spot':'', 'form.windowId': w ? w.id : '' })
     this.refresh()
@@ -221,9 +208,13 @@ Page({
     if (window) { this.setData({ 'form.windowId': window.id }); this.refresh() }
   },
   publish() {
+    if (this.publishedMealId) return
     const form = this.data.form
     const startsAt = time.fromInput(form.date, form.time)
-    this.safe(() => store.createMeal({ ...form, startsAt }), meal => this.start('detail', { id: meal.id, published: 1 }, true))
+    this.safe(() => store.createMeal({ ...form, startsAt }), meal => {
+      this.publishedMealId = meal.id
+      this.start('detail', { id: meal.id, published: 1 }, true)
+    })
   },
   openWindows() {
     const meal = this.data.meal
@@ -397,18 +388,22 @@ Page({
       view.error({ code: this.data.profile ? 'campus' : 'login' }); return
     }
     if (!this.data.reviewForm.stars) { view.toast('请先为菜品打星'); return }
+    if (!this.data.reviewForm.text.trim()) { view.toast('请填写评价内容'); return }
+    if (this.reviewSent) return
+    const form = this.data.reviewForm
     this.submitting = true
     try {
-      const photos = await Promise.all(this.data.reviewForm.photos.map(path => new Promise(resolve => {
+      const photos = await Promise.all(form.photos.map(path => new Promise(resolve => {
         if (path.includes('/usr/') || !wx.getFileSystemManager) { resolve(path); return }
         wx.getFileSystemManager().saveFile({ tempFilePath: path, success: r => resolve(r.savedFilePath), fail: () => resolve(path) })
       })))
       if (!this._alive) return
-      const dishId = store.addReview({ ...this.data.reviewForm, photos, dishId: this.params.id, mealId: this.params.meal })
+      const dishId = store.addReview({ ...form, photos, dishId: this.params.id, mealId: this.params.meal })
+      this.reviewSent = true
       const previous = getCurrentPages().slice(-2, -1)[0]
       if (previous && previous.data.screen === 'dish' && previous.params.id === dishId) {
-        previous.setData({ posted: true }); wx.navigateBack()
-      } else this.start('dish', { id: dishId, posted: 1 }, true)
+        wx.navigateBack()
+      } else this.start('dish', { id: dishId }, true)
       view.toast('评价已发布')
     } catch (e) { view.error(e) } finally { this.submitting = false }
   },
@@ -426,29 +421,6 @@ Page({
     const previous = getCurrentPages().slice(-2, -1)[0]
     if (previous && previous.data.screen === 'detail' && previous.params.id === this.params.id) wx.navigateBack()
     else this.start('detail', { id: this.params.id, from: 'mine' }, true)
-  },
-  chooseCrowdHall(e) {
-    const hallId = e.currentTarget.dataset.id
-    this.setData({ crowdHall: hallId, crowdFloor: 'all', sheet: '' }); this.refresh()
-  },
-  chooseCrowdFloor(e) { this.setData({ crowdFloor: e.currentTarget.dataset.id, sheet: '' }); this.refresh() },
-  chooseReportHall(e) {
-    const hall = this.data.halls[Number(e.detail.value)]
-    const window = this.data.windows.find(w => w.hallId === hall.id)
-    this.setData({ 'crowdForm.hallId': hall.id, 'crowdForm.windowId': window ? window.id : '' }); this.refresh()
-  },
-  chooseReportWindow(e) {
-    const candidate = this.data.reportWindows[Number(e.detail.value)]
-    if (candidate) { this.setData({ 'crowdForm.windowId': candidate.id }); this.refresh() }
-  },
-  submitCrowd() {
-    const form = this.data.crowdForm
-    this.safe(() => store.reportCrowd(form.windowId, form.level), () => {
-      const previous = getCurrentPages().slice(-2, -1)[0]
-      if (previous && previous.data.screen === 'crowd') { previous.setData({ crowdHall: form.hallId }); wx.navigateBack() }
-      else this.start('crowd', { hall: form.hallId }, true)
-      view.toast('上报成功')
-    })
   },
   clockTick() {
     this.stopClock()
@@ -475,6 +447,7 @@ Page({
     const kind = e.currentTarget.dataset.kind
     if (kind !== this.data.documentKind) this.setData({ documentKind: kind, documentPhoto: '' })
   },
+  renewDocument() { this.setData({ renewing: true, documentPhoto: '' }) },
   async chooseDocument() {
     if (!this.data.profile) { this.start('login'); return }
     try {
@@ -486,7 +459,7 @@ Page({
   submitDocument() {
     if (!this.data.documentPhoto) { view.toast('请先选择证件照片'); return }
     this.safe(() => store.certify(this.data.documentKind), () => {
-      this.setData({ documentPhoto: '' }); this.refresh()
+      this.setData({ documentPhoto: '', renewing: false }); this.refresh()
     })
   }
 })

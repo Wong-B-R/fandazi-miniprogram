@@ -18,3 +18,7 @@
 .meet-leaves {width:80rpx;height:72rpx;}
 .meet-chips {display:flex;gap:10rpx;flex-wrap:wrap;margin:10rpx 0 16rpx;}
 .meet-chips .btn {flex:1 0 29%;min-height:68rpx;font-size:24rpx;padding:7rpx;}
+
+
+.action-row > .btn.arrival { flex:1.28; background:linear-gradient(105deg,#ffdb86,#ffb344); border:2rpx solid #ee982e; color:#552511; font-size:30rpx; padding:4rpx 18rpx; gap:14rpx; }
+.arrival-leg { width:78rpx; height:74rpx; }

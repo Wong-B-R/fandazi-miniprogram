@@ -66,3 +66,10 @@
 .reminder-options .option { min-height: 82rpx; background: transparent; }
 .reminder-options .option.selected { background: var(--cream); }
 .reminder-channel { min-height: 172rpx; }
+
+.size-card .step {width:78rpx; height:78rpx; flex:none; padding:0;}
+.size-card .row {white-space:nowrap; flex:none;}
+.meet-hero .btn {flex:none; width:184rpx; padding:14rpx 0; white-space:nowrap;}
+.field-value.textarea.meal-notes { height: 176rpx; min-height: 176rpx; }
+
+.art-action[disabled] { opacity: .58; }

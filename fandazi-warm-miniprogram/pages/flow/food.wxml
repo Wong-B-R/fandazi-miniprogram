@@ -4,7 +4,6 @@
   <view class="stack">
     <view class="row spread"><view class="grow"><text class="heading block">今天的菜单</text><text class="small muted block compact-top">按食堂和窗口找菜</text></view><image class="small-art" src="/assets/art/greens.png" mode="aspectFit" /></view>
     <view class="action-row"><button class="btn light medium" data-sheet="menu-hall" bindtap="openSheet"><image class="icon" src="/assets/icons/pin.png" />{{menuHallName}}</button><button class="btn light medium" data-sheet="menu-window" bindtap="openSheet"><image class="icon" src="/assets/icons/filter.png" />{{menuWindowName}}</button></view>
-    <view class="card row entry-row" data-screen="crowd" data-hall="{{menuHall === 'all' ? 'lishan' : menuHall}}" bindtap="go" aria-role="button"><view class="tile-icon"><image class="tile-art" src="/assets/art/noodle.png" mode="aspectFit" /></view><view class="grow"><text class="card-title block">{{menuHall === 'all' ? '荔山食堂' : menuHallName}}</text><text class="small muted">查看各窗口目前的排队情况</text></view><text class="text-action">看人流</text><image class="icon small-icon" src="/assets/icons/right.png" /></view>
     <text class="section-title compact-top">推荐菜品</text>
     <block wx:for="{{dishes}}" wx:key="id"><template is="dish-row" data="{{item: item}}" /></block>
     <template wx:if="{{!dishes.length}}" is="empty" data="{{message: '这个窗口暂时没有菜品', icon: 'bowl'}}" />
@@ -17,8 +16,7 @@
     <view class="row spread compact-top"><text class="section-title">同学评价（{{dish.count}}）</text><view class="text-action" bindtap="changeSort">{{sortReview === 'newest' ? '最新优先' : '高分优先'}}<image class="icon small-icon" src="/assets/icons/down-dark.png" /></view></view>
     <block wx:for="{{reviews}}" wx:key="id"><template is="review-card" data="{{review: item}}" /></block>
     <template wx:if="{{!reviews.length}}" is="empty" data="{{message: '暂时还没有评价', icon: 'star'}}" />
-    <button wx:if="{{posted}}" class="btn light" data-screen="my-reviews" bindtap="go">看我写的评价</button>
-    <button wx:else class="btn main" bindtap="reviewDish">写评价</button>
+    <button class="btn main" bindtap="reviewDish">发布评价</button>
   </view>
   <template wx:else is="empty" data="{{message: '这个菜品已经找不到了'}}" />
 </block>
@@ -40,7 +38,7 @@
   <view wx:if="{{dish}}" class="stack">
     <view class="card row dish-row"><template is="food-photo" data="{{photo: dish.photo}}" /><view class="grow"><text class="card-title block">{{dish.name}}</text><text class="small muted block compact-top">{{dish.place}}</text><text class="small accent strong block compact-top">正在评价这道菜</text></view></view>
     <view class="card rating-card"><text class="section-title block">这道菜怎么样？</text><view class="row spread star-list"><text class="rating-star {{item <= reviewForm.stars ? 'filled' : ''}}" wx:for="{{starOptions}}" wx:key="*this" bindtap="selectRating" data-id="{{item}}" aria-role="button" aria-label="{{item}} 星">{{item <= reviewForm.stars ? '★' : '☆'}}</text></view><text class="small accent strong block center">{{reviewForm.stars ? reviewForm.stars + ' 星 · ' + starLabel : '请选择星级'}}</text></view>
-    <view class="field spaced"><text class="field-label">写几句</text><textarea class="field-value textarea review-input" value="{{reviewForm.text}}" data-key="reviewForm.text" bindinput="onInput" maxlength="200" placeholder="说说口味、份量或排队情况" /><text class="counter micro muted">{{reviewForm.text.length}} / 200</text></view>
+    <view class="field spaced"><text class="field-label">写几句（必填）</text><textarea class="field-value textarea review-input" value="{{reviewForm.text}}" data-key="reviewForm.text" bindinput="onInput" maxlength="200" placeholder="说说口味、份量或排队情况" /><text class="counter micro muted">{{reviewForm.text.length}} / 200</text></view>
     <view class="row spread"><text class="field-label">加张照片</text><text class="micro muted">选填 · 最多 3 张</text></view>
     <view class="row wrap-row review-photos">
       <view class="thumb-wrap" wx:for="{{reviewForm.photos}}" wx:key="*this"><image class="review-thumb" src="{{item}}" mode="aspectFill" bindtap="showReviewPhoto" data-src="{{item}}" data-all="{{reviewForm.photos}}" /><text class="photo-remove" bindtap="removePhoto" data-index="{{index}}" aria-label="移除图片">×</text></view>
@@ -56,33 +54,12 @@
   <view class="stack"><view wx:for="{{reviews}}" wx:key="id"><view class="row spread compact-top"><text class="section-title">{{item.dishName}}</text><text class="text-action" data-id="{{item.dishId}}" bindtap="openDish">菜品详情</text></view><template is="review-card" data="{{review: item}}" /></view><template wx:if="{{!reviews.length}}" is="empty" data="{{message: '还没有发布过菜品评价', icon: 'star'}}" /></view>
 </block>
 
-<block wx:if="{{screen === 'crowd'}}">
-  <view class="stack">
-    <view class="row spread"><view class="grow"><text class="heading block">{{currentHall.name}}</text><text class="small muted block compact-top">{{currentHall.campus}} · {{crowdTime}}</text></view><image class="small-art" src="/assets/art/noodle.png" mode="aspectFit" /></view>
-    <view class="row spread wrap-row"><view class="row"><button class="btn slim light" data-sheet="crowd-floor" bindtap="openSheet"><image class="icon" src="/assets/icons/filter.png" />{{crowdFloor === 'all' ? '全部楼层' : crowdFloor}}</button><button class="btn slim light" data-sheet="crowd-hall" bindtap="openSheet">换食堂</button></view><text class="chip">同学实时上报</text></view>
-    <view class="card warm row"><view class="grow"><text class="section-title block">{{lowest && lowest.level.id === 'low' ? lowest.floor + '排队较少' : '食堂排队概况'}}</text><text class="small muted block compact-top">{{lowest ? lowest.name + ' ' + lowest.level.summary : '暂时还没有排队记录。'}}</text><text class="text-action" data-screen="menu" data-hall="{{currentHall.id}}" bindtap="go">查看这个食堂的菜品</text></view><image class="small-art" src="/assets/art/corn.png" mode="aspectFit" /></view>
-    <view class="card entry-row" wx:for="{{reports}}" wx:key="id"><view class="tile-icon"><image class="icon" src="/assets/icons/clock.png" /></view><view class="grow"><text class="strong block body">{{item.label}}</text><text class="small muted block">{{item.info}}</text></view><text wx:if="{{item.level}}" class="chip {{item.level.tone}}">{{item.level.name}}</text></view>
-    <button class="btn main" data-screen="crowd-report" data-hall="{{currentHall.id}}" bindtap="go"><image class="icon" src="/assets/icons/plus-light.png" />上报现在的人流</button>
-  </view>
-</block>
-
-<block wx:if="{{screen === 'crowd-report'}}">
-  <text class="heading block">现在排得怎么样？</text><text class="small muted block spaced gutter">让还没出发的同学有个参考。</text>
-  <picker class="field" range="{{halls}}" range-key="name" bindchange="chooseReportHall"><text class="field-label">食堂</text><view class="field-value row spread"><text>{{currentHall.name}}</text><image class="icon small-icon" src="/assets/icons/down-dark.png" /></view></picker>
-  <picker class="field" range="{{reportWindows}}" range-key="label" bindchange="chooseReportWindow"><text class="field-label">窗口</text><view class="field-value row spread"><text>{{reportWindow.label || '请选择窗口'}}</text><image class="icon small-icon" src="/assets/icons/down-dark.png" /></view></picker>
-  <text class="field-label spaced">排队情况</text>
-  <view class="card options"><view class="option {{crowdForm.level === item.id ? 'selected' : ''}}" wx:for="{{levels}}" wx:key="id" data-key="crowdForm.level" data-id="{{item.id}}" bindtap="onChoice"><text class="chip {{item.tone}}">{{item.name}}</text><text class="grow small muted">{{item.detail}}</text><view class="radio"></view></view></view>
-  <button class="btn main spaced" bindtap="submitCrowd"><image class="icon" src="/assets/icons/check-light.png" />提交当前情况</button>
-</block>
-
-<view wx:if="{{sheet === 'menu-hall' || sheet === 'menu-window' || sheet === 'crowd-hall' || sheet === 'crowd-floor'}}" class="overlay bottom-sheet" bindtap="closeSheet">
+<view wx:if="{{sheet === 'menu-hall' || sheet === 'menu-window'}}" class="overlay bottom-sheet" bindtap="closeSheet">
   <view class="sheet" catchtap="noop">
-    <view class="handle"></view><view class="row spread gutter"><text class="section-title">{{sheet === 'menu-window' ? '选择窗口' : (sheet === 'crowd-floor' ? '筛选楼层' : '选择食堂')}}</text><view class="close-hit" bindtap="closeSheet" aria-role="button" aria-label="关闭"><image class="icon" src="/assets/icons/close-muted.png" /></view></view>
+    <view class="handle"></view><view class="row spread gutter"><text class="section-title">{{sheet === 'menu-window' ? '选择窗口' : '选择食堂'}}</text><view class="close-hit" bindtap="closeSheet" aria-role="button" aria-label="关闭"><image class="icon" src="/assets/icons/close-muted.png" /></view></view>
     <scroll-view class="sheet-scroll" scroll-y>
       <view wx:if="{{sheet === 'menu-hall'}}" class="options"><view class="option {{menuHall === 'all' ? 'selected' : ''}}" data-field="hall" data-id="all" bindtap="chooseMenu">全部食堂</view><view wx:for="{{halls}}" wx:key="id" class="option {{menuHall === item.id ? 'selected' : ''}}" data-field="hall" data-id="{{item.id}}" bindtap="chooseMenu">{{item.name}}</view></view>
       <view wx:elif="{{sheet === 'menu-window'}}" class="options"><view class="option {{menuWindow === 'all' ? 'selected' : ''}}" data-field="window" data-id="all" bindtap="chooseMenu">全部窗口</view><view wx:for="{{menuWindows}}" wx:key="id" class="option {{menuWindow === item.id ? 'selected' : ''}}" data-field="window" data-id="{{item.id}}" bindtap="chooseMenu">{{item.label}}</view></view>
-      <view wx:elif="{{sheet === 'crowd-hall'}}" class="options"><view wx:for="{{halls}}" wx:key="id" class="option {{crowdHall === item.id ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="chooseCrowdHall">{{item.name}}</view></view>
-      <view wx:else class="options"><view class="option {{crowdFloor === 'all' ? 'selected' : ''}}" data-id="all" bindtap="chooseCrowdFloor">全部楼层</view><view wx:for="{{floors}}" wx:key="*this" class="option {{crowdFloor === item ? 'selected' : ''}}" data-id="{{item}}" bindtap="chooseCrowdFloor">{{item}}</view></view>
     </scroll-view>
   </view>
 </view>

@@ -17,11 +17,11 @@ const windows = [
   { id: 'lab-window', hallId: 'lab', floor: '二楼', name: '家常快餐窗口' }
 ]
 const dishes = [
-  { id: 'chicken', name: '香酥鸡腿饭', windowId: 'crispy', photo: '', baseCount: 12, baseStars: 56 },
-  { id: 'wings', name: '蜜汁鸡翅', windowId: 'glaze', photo: '', baseCount: 8, baseStars: 36 },
-  { id: 'tomato', name: '番茄鸡蛋饭', windowId: 'tomato-window', photo: '', baseCount: 6, baseStars: 26 },
-  { id: 'tomato-lishan', name: '番茄鸡蛋饭', windowId: 'homefood', photo: '', baseCount: 6, baseStars: 26 },
-  { id: 'rice', name: '现蒸白米饭', windowId: 'homefood', photo: '', baseCount: 0, baseStars: 0 }
+  { id: 'chicken', name: '香酥鸡腿饭', windowId: 'crispy', photo: '' },
+  { id: 'wings', name: '蜜汁鸡翅', windowId: 'glaze', photo: '' },
+  { id: 'tomato', name: '番茄鸡蛋饭', windowId: 'tomato-window', photo: '' },
+  { id: 'tomato-lishan', name: '番茄鸡蛋饭', windowId: 'homefood', photo: '' },
+  { id: 'rice', name: '现蒸白米饭', windowId: 'homefood', photo: '' }
 ]
 const demo = { id: 'demo', name: '小林', phone: '138 **** 8000', credit: 100, campus: { state: 'approved', school: '深圳大学', kind: '学生证' } }
 const wang = { id: 'wang', name: '王沐晨' }
@@ -56,13 +56,12 @@ function initial() {
       { id: 'chat-2', userId: 'zhou', name: '周同学', text: '我出发了', kind:'DEPART', time: Date.now() - 120000 }
     ] },
     reviews: [
-      { id: 'rev-1', featured: true, userId: 'zhou', author: '周同学', dishId: 'chicken', stars: 5, text: '鸡腿份量很实在，配的青菜也新鲜。', photos: [], createdAt: at(-1, 12, 45) },
-      { id: 'rev-2', featured: true, userId: 'wang', author: '王沐晨', dishId: 'chicken', stars: 5, text: '脆皮够香，喜欢微辣可以加点小米椒。', photos: [], createdAt: at(-3, 13, 30) }
-    ],
-    crowd: [
-      { id: 'crowd-1', windowId: 'crispy', level: 'low', time: Date.now() - 120000, author: '王沐晨' },
-      { id: 'crowd-2', windowId: 'glaze', level: 'medium', time: Date.now() - 180000, author: '周同学' },
-      { id: 'crowd-3', windowId: 'homefood', level: 'high', time: Date.now() - 300000, author: '赵同学' }
+      ...sampleReviews('chicken', ['鸡皮很脆，趁热吃最好。','米饭软硬刚好。','鸡腿个头大，酱汁偏甜。','青菜清爽，正好解腻。','午餐高峰等了一会儿。','外脆里嫩，推荐。','配菜可以再多一点。','鸡腿刚出锅，很香。','酱汁拌饭很好吃。','饭量很足。'], 6),
+      ...sampleReviews('wings', ['蜜汁很香。','鸡翅烤得刚好。','配米饭很下饭。','外皮有焦糖香。','稍微有点甜。','分量适中。','想多加一点酱。','中午排队有点久。'], 4),
+      ...sampleReviews('tomato', ['番茄汁很浓。','鸡蛋嫩，拌饭很香。','酸甜适中。','米饭稍软。','鸡蛋可以再多一点。','出餐很快。'], 2),
+      ...sampleReviews('tomato-lishan', ['番茄新鲜。','热乎乎的很好吃。','汤汁很足。','口味偏甜。','份量刚好。','配菜清淡。'], 2),
+      { id: 'rev-1', userId: 'zhou', author: '周同学', dishId: 'chicken', stars: 5, text: '鸡腿份量很实在，配的青菜也新鲜。', photos: [], createdAt: at(-1, 12, 45) },
+      { id: 'rev-2', userId: 'wang', author: '王沐晨', dishId: 'chicken', stars: 5, text: '脆皮够香，喜欢微辣可以加点小米椒。', photos: [], createdAt: at(-3, 13, 30) }
     ],
     notifications: [
       { id: 'notice-1', kind: 'cert', ownerId: 'demo', title: '校园认证已通过', body: '现在可以发起和加入饭局', time: at(-1, 11, 40), read: false },
@@ -76,3 +75,11 @@ function initial() {
 }
 
 module.exports = { initial, person }
+
+function sampleReviews(dishId, comments, fiveStars) {
+  return comments.map((text, i) => ({
+    id: 'sample-' + dishId + '-' + i, userId: 'sample-' + i,
+    author: '李陈林孙何黄温肖梁吴'[i] + '同学', dishId, text,
+    stars: i < fiveStars ? 5 : 4, photos: [], createdAt: at(-4-i, 12, 15)
+  }))
+}

@@ -2,12 +2,12 @@
 <app-nav brand="{{true}}" />
 <view class="wrap with-tab stack">
   <view class="hero home-hero">
-    <image class="hero-art" src="/assets/art/hero-home.png" mode="aspectFit" />
+    <view class="soup-sun"><image class="soup" src="/assets/art/noodle.png" mode="aspectFit" /><text class="spark">✦</text><text class="spark tiny">✦</text></view>
     <view class="hero-content">
       <text class="chip paper-chip">今日菜单</text>
       <view class="hero-title"><text class="block">今天吃点</text><text class="block">热乎的</text></view>
+      <button class="btn slim light hero-cta" bindtap="openMenu">看看有什么菜　›</button>
     </view>
-    <button class="btn slim light hero-cta" bindtap="openMenu">看看有什么菜</button>
   </view>
   <view class="card entry-row" bindtap="openSquare" aria-role="button">
     <view class="tile-icon"><image class="icon" src="/assets/icons/users.png" /></view>

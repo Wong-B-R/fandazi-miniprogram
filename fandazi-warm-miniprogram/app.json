@@ -2,6 +2,8 @@
   "pages": ["pages/home/index", "pages/square/index", "pages/mine/index", "pages/flow/index"],
   "window": {
     "navigationStyle": "custom",
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#FFF7E9",
     "backgroundColor": "#FFF7E9",
     "backgroundTextStyle": "dark"
   },

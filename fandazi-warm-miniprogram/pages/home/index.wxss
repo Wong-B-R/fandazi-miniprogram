@@ -1,2 +1,8 @@
-.home-hero .hero-cta { min-height: 76rpx; padding: 13rpx 26rpx; }
-.home-hero .hero-title { line-height: 1.12; }
+.hero.home-hero { background:linear-gradient(115deg,#fff0cc,#ffcf7d); padding:32rpx 36rpx; }
+.home-hero::before {opacity:.42;left:49%;}
+.home-hero .hero-title {line-height:1.1; margin:17rpx 0 24rpx; font-size:56rpx;}
+.home-hero .hero-cta {position:relative;left:auto;bottom:auto;display:inline-flex;min-height:68rpx;padding:12rpx 24rpx;background:#a4371c;color:#fffaf1;border:none;border-radius:36rpx;}
+.soup-sun {position:absolute;right:42rpx;top:50%;transform:translateY(-50%);width:282rpx;height:282rpx;border-radius:50%;background:#fff3d4;box-shadow:0 0 0 9rpx rgba(255,250,229,.45);}
+.soup {width:289rpx;height:289rpx;position:absolute;left:-5rpx;bottom:19rpx;}
+.spark {position:absolute;left:12rpx;top:34rpx;color:#ed8c18;font-size:45rpx;}
+.spark.tiny {left:auto;right:6rpx;top:192rpx;font-size:32rpx;}

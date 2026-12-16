@@ -3,6 +3,7 @@ const { initial, person } = require('./seed')
 const meeting = require('./meeting')
 const KEY = 'fandazi-warm-v1'
 const MINUTE = 60000
+const MEAL_DURATION = 75 * MINUTE
 const HOUR = 60 * MINUTE
 const clean = value => String(value || '').trim()
 let sequence = 0
@@ -22,6 +23,12 @@ function fail(message, code = 'bad-input') {
 function read() {
   const saved = wx.getStorageSync(KEY)
   const state = saved || JSON.parse(JSON.stringify(initial()))
+  if (!state.reviewDetailsReady) {
+    const demos = initial().reviews
+    state.reviews.push(...demos.filter(r => !state.reviews.some(old => old.id === r.id)))
+    state.reviewDetailsReady = true
+    wx.setStorageSync(KEY, state)
+  }
   if (!state.meetingVersion) {
     for (const w of initial().windows) {
       if (!state.windows.some(x => x.id === w.id)) state.windows.push(w)
@@ -48,7 +55,7 @@ function write(change) {
 
 function status(meal, now = Date.now()) {
   if (meal.cancelled) return 'cancelled'
-  if (now >= meal.startsAt + 75 * MINUTE) return 'ended'
+  if (now >= meal.startsAt + MEAL_DURATION) return 'ended'
   if (now >= meal.startsAt) return 'running'
   return meal.members.length >= meal.capacity ? 'full' : 'open'
 }
@@ -114,12 +121,25 @@ function signOut() {
 function certify(kind) {
   return write(state => {
     const profile = gate(state.profile, false)
-    if (profile.campus.state !== 'unverified') fail('你已经提交过校园认证')
+    if (profile.campus.state === 'pending') fail('你已经提交过校园认证')
     if (!['学生证', '校园卡'].includes(kind)) fail('请选择证件类型')
     profile.campus = { school: '深圳大学', kind, state: 'pending', submittedAt: Date.now() }
     state.accounts[profile.id] = profile
     state.profile = profile
   })
+}
+
+// 两场饭局首尾相接时不冲突。
+function scheduleConflict(state, startsAt) {
+  const user = state.profile
+  if (!user || !Number.isFinite(startsAt)) return null
+  return state.meals.find(m => !m.cancelled &&
+    (m.hostId === user.id || member(m, user)) &&
+    Math.abs(m.startsAt - startsAt) < MEAL_DURATION) || null
+}
+
+function requireFreeTime(state, startsAt) {
+  if (scheduleConflict(state, startsAt)) fail('这个时间已有饭局，请至少间隔 75 分钟', 'time-conflict')
 }
 
 function createMeal(values) {
@@ -134,6 +154,7 @@ function createMeal(values) {
     if (!name || name.length > 24) fail('请填写 24 字以内的饭局名称')
 
     if (!Number.isFinite(values.startsAt) || values.startsAt <= Date.now()) fail('请选择未来的集合时间')
+    requireFreeTime(state, values.startsAt)
     if (!foodWindow) fail('请选择用餐食堂和窗口')
     if (!Number.isInteger(capacity) || capacity < 2 || capacity > 6) fail('人数上限应为 2 到 6 人')
     if (notes.length > 255) fail('备注最多 255 字')
@@ -158,6 +179,7 @@ function join(mealId, windowId) {
     if (status(meal) === 'full') fail('报名人数已满', 'full')
     if (status(meal) !== 'open') fail('这场饭局已停止报名', 'closed')
     if (!meal.windowIds.includes(windowId)) fail('请先选择计划去的窗口')
+    requireFreeTime(state, meal.startsAt)
     const exit = meal.exits.find(e=>e.userId===user.id)
     const cursor = meal.chatLastSeq || 0
     meal.members.push({...person(user,windowId),membershipVersion:1+(exit && exit.version || 0),chatJoinSeq:cursor,lastReadSeq:cursor})
@@ -245,7 +267,7 @@ function markRead(noticeId) {
 }
 
 function chatClosed(meal, now = Date.now()) {
-  return meal.cancelled || now >= meal.startsAt + 75 * MINUTE + 24 * HOUR
+  return meal.cancelled || now >= meal.startsAt + MEAL_DURATION + 24 * HOUR
 }
 
 function active(state,meal) {
@@ -367,28 +389,19 @@ function addReview(data) {
     const dish = state.dishes.find(item => item.id === data.dishId)
     const text = clean(data.text), stars = Number(data.stars)
     if (!dish || !Number.isInteger(stars) || stars < 1 || stars > 5) fail('请先为菜品打星')
+    if (!text) fail('请填写评价内容')
     if (text.length > 200) fail('评价最多 200 字')
     if (data.mealId) {
       const meal = findMeal(state, data.mealId)
       if (status(meal) !== 'ended' || !member(meal, user)) fail('饭局结束后，参加过的成员可以评价')
     }
-    const existing = state.reviews.find(r => r.userId === user.id && r.dishId === dish.id && (r.mealId || '') === (data.mealId || ''))
     const info = { userId: user.id, author: user.name, dishId: dish.id, mealId: data.mealId || '', stars, text, photos: (data.photos || []).slice(0, 3), createdAt: Date.now() }
-    if (existing) Object.assign(existing, info)
-    else state.reviews.unshift({ id: id('review'), ...info })
+    state.reviews.unshift({ id: id('review'), ...info })
     return dish.id
   })
 }
 
-function reportCrowd(windowId, level) {
-  write(state => {
-    const user = gate(state.profile)
-    if (!state.windows.some(w => w.id === windowId) || !['low', 'medium', 'high'].includes(level)) fail('请选择窗口和排队程度')
-    state.crowd.unshift({ id: id('crowd'), windowId, level, time: Date.now(), author: user.name })
-  })
-}
-
 module.exports = {
-  visible, unread, markChatRead, pinSeat, read, status, member, chatClosed, sendCode, login, signOut, certify, createMeal, join, attachWindow,
-  selectWindow, leave, cancel, markRead, sendMessage, checkIn, setReminder, deliverReminders, addReview, reportCrowd
+  scheduleConflict, MEAL_DURATION, visible, unread, markChatRead, pinSeat, read, status, member, chatClosed, sendCode, login, signOut, certify, createMeal, join, attachWindow,
+  selectWindow, leave, cancel, markRead, sendMessage, checkIn, setReminder, deliverReminders, addReview
 }
