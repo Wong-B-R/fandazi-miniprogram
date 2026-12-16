@@ -4,6 +4,7 @@
   <view class="stack">
     <view class="row spread"><view class="grow"><text class="heading block">今天的菜单</text><text class="small muted block compact-top">按食堂和窗口找菜</text></view><image class="small-art" src="/assets/art/greens.png" mode="aspectFit" /></view>
     <view class="action-row"><button class="btn light medium" data-sheet="menu-hall" bindtap="openSheet"><image class="icon" src="/assets/icons/pin.png" />{{menuHallName}}</button><button class="btn light medium" data-sheet="menu-window" bindtap="openSheet"><image class="icon" src="/assets/icons/filter.png" />{{menuWindowName}}</button></view>
+    <image wx:if="{{cover}}" src="{{cover}}" mode="aspectFill" style="width:100%;height:260rpx;border-radius:24rpx" />
     <text class="section-title compact-top">推荐菜品</text>
     <block wx:for="{{dishes}}" wx:key="id"><template is="dish-row" data="{{item: item}}" /></block>
     <template wx:if="{{!dishes.length}}" is="empty" data="{{message: '这个窗口暂时没有菜品', icon: 'bowl'}}" />
@@ -16,7 +17,7 @@
     <view class="row spread compact-top"><text class="section-title">同学评价（{{dish.count}}）</text><view class="text-action" bindtap="changeSort">{{sortReview === 'newest' ? '最新优先' : '高分优先'}}<image class="icon small-icon" src="/assets/icons/down-dark.png" /></view></view>
     <block wx:for="{{reviews}}" wx:key="id"><template is="review-card" data="{{review: item}}" /></block>
     <template wx:if="{{!reviews.length}}" is="empty" data="{{message: '暂时还没有评价', icon: 'star'}}" />
-    <button class="btn main" bindtap="reviewDish">发布评价</button>
+    <button class="btn main" bindtap="reviewDish">提交评价</button>
   </view>
   <template wx:else is="empty" data="{{message: '这个菜品已经找不到了'}}" />
 </block>
@@ -45,7 +46,7 @@
       <view wx:if="{{reviewForm.photos.length < 3}}" class="upload-thumbnail" bindtap="attachReviewPhotos" aria-role="button"><image class="icon" src="/assets/icons/camera.png" /><text class="small accent">添加图片</text></view>
       <image wx:if="{{!reviewForm.photos.length}}" class="review-decor" src="/assets/art/egg.png" mode="aspectFit" />
     </view>
-    <button class="art-action egg action-center spaced" bindtap="submitReview"><image src="/assets/art/button-egg.png" mode="scaleToFill" /><text>发布评价</text></button>
+    <button class="art-action egg action-center spaced" bindtap="submitReview"><image src="/assets/art/button-egg.png" mode="scaleToFill" /><text>提交评价</text></button>
   </view>
   <template wx:else is="empty" data="{{message: '这个菜品已经找不到了'}}" />
 </block>
