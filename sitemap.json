@@ -1,9 +1,1 @@
-{
-  "desc": "饭搭子站点地图",
-  "rules": [
-    {
-      "action": "allow",
-      "page": "*"
-    }
-  ]
-}
+{"rules":[{"action":"disallow","page":"*"}]}

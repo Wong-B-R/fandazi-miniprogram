@@ -1,0 +1,5 @@
+.sheet .heading { font-size: 42rpx; }
+.sheet .option { min-height: 64rpx; }
+
+.square-tools .btn { flex: 1; white-space: nowrap; padding: 12rpx 4rpx; gap: 6rpx; min-height: 76rpx; }
+.square-tools .btn:nth-child(2) { flex: 1.55; }

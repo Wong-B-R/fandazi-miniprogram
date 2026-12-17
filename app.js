@@ -1,10 +1,14 @@
-const { getToken } = require('./utils/auth')
+const store = require('./shared/store')
 
 App({
-  onLaunch() {
-    const token = getToken()
-    if (!token) {
-      wx.reLaunch({ url: '/pages/login/login' })
+  onShow() {
+    store.deliverReminders()
+    if (!this.reminderClock) {
+      this.reminderClock = setInterval(() => store.deliverReminders(), 30000)
     }
+  },
+  onHide() {
+    clearInterval(this.reminderClock)
+    this.reminderClock = null
   }
 })

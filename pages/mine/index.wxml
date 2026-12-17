@@ -1,0 +1,36 @@
+<app-nav brand="{{true}}" />
+<view class="wrap with-tab stack">
+  <block wx:if="{{profile}}">
+    <view class="card profile-card pattern">
+      <view class="row">
+        <view class="avatar profile-avatar">{{initials}}</view>
+        <view class="grow">
+          <text class="heading block">{{profile.name}}</text>
+          <text class="small profile-caption block">{{profile.campus.state === 'approved' ? '深圳大学 · 已完成校园认证' : (profile.campus.state === 'pending' ? '校园认证审核中' : '尚未完成校园认证')}}</text>
+        </view>
+      </view>
+      <view class="row profile-chip" data-screen="{{profile.campus.state === 'approved' ? 'credit' : 'verification'}}" bindtap="open" aria-role="button">
+        <block wx:if="{{profile.campus.state === 'approved'}}">
+          <view><text class="strong small block">信用分</text><text class="credit block">{{profile.credit}}</text></view>
+          <text class="grow small muted">按时赴约，和饭搭子好好见面</text>
+        </block>
+        <text wx:else class="grow strong">{{profile.campus.state === 'pending' ? '查看校园认证进度' : '完成认证后可开启信用分'}}</text>
+        <image class="icon small-icon" src="/assets/icons/right.png" />
+      </view>
+    </view>
+    <view class="card entry-row" wx:for="{{rows}}" wx:key="key" data-screen="{{item.key}}" bindtap="open" aria-role="button">
+      <view class="tile-icon"><image class="icon" src="{{'/assets/icons/' + item.icon + '.png'}}" /></view>
+      <view class="grow"><text class="card-title block">{{item.title}}</text><text class="small muted block">{{item.copy}}</text></view>
+      <text wx:if="{{item.key === 'messages' && unread}}" class="chip dark-chip">{{unread}}</text>
+      <text wx:if="{{item.tag}}" class="chip {{profile.campus.state === 'approved' ? 'good' : 'alert'}}">{{item.tag}}</text>
+      <image class="icon small-icon" src="/assets/icons/right.png" />
+    </view>
+    <button class="btn slim light" bindtap="switchAccount">切换账号</button>
+  </block>
+  <block wx:else>
+    <view class="card warm"><text class="heading block">登录饭搭子</text><text class="small muted block compact-top">用手机号接收验证码，登录后可完成校园认证。</text></view>
+    <button class="btn main" bindtap="login">手机号登录</button>
+    <button class="btn light" bindtap="browse">先浏览饭局</button>
+  </block>
+</view>
+<app-nav mode="footer" active="mine" />

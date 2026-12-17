@@ -1,43 +1,36 @@
 {
-  "description": "饭搭子微信小程序",
-  "packOptions": {
-    "ignore": [],
-    "include": []
-  },
-  "miniprogramRoot": "./",
+  "description": "饭搭子 Pixso 暖食版原生小程序",
+  "appid": "wxb31ea10f4c5422f4",
+  "projectname": "fandazi-warm-miniprogram",
   "compileType": "miniprogram",
-  "projectname": "fandazi-miniprogram",
-  "appid": "wx3e6ba6a100ef2b1e",
-  "libVersion": "3.8.12",
+  "libVersion": "3.5.0",
   "setting": {
-    "coverView": true,
     "es6": true,
     "postcss": true,
     "minified": true,
-    "enhance": true,
-    "showShadowRootInInspector": true,
+    "checkSiteMap": true,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "enhance": false,
     "packNpmManually": false,
     "packNpmRelationList": [],
     "minifyWXSS": true,
     "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
     "babelSetting": {
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    },
-    "urlCheck": false,
-    "compileWorklet": false,
-    "uglifyFileName": false,
-    "disableUseStrict": false,
-    "useCompilerPlugins": false,
-    "condition": false
+    }
   },
-  "simulatorType": "wechat",
   "simulatorPluginLibVersion": {},
-  "condition": {},
-  "srcMiniprogramRoot": "./",
-  "editorSetting": {
-    "tabIndent": "insertSpaces",
-    "tabSize": 2
-  }
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "editorSetting": {}
 }

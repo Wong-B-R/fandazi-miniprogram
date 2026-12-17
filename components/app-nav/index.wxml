@@ -1,0 +1,18 @@
+<view wx:if="{{mode === 'head'}}" class="top" style="padding-top: {{top}}px">
+  <view class="bar" style="height: {{bar}}px">
+    <block wx:if="{{brand}}">
+      <view class="brand-mark"><image src="/assets/icons/bowl-light.png" /></view>
+      <text class="brand-name">{{title}}</text>
+    </block>
+    <block wx:else>
+      <view class="back" bindtap="back" aria-role="button" aria-label="返回"><image src="/assets/icons/back-dark.png" /></view>
+      <text class="title">{{title}}</text>
+    </block>
+  </view>
+</view>
+<view wx:else class="bottom">
+  <view class="tab {{active === item.key ? 'selected' : ''}}" wx:for="{{tabs}}" wx:key="key" data-tab="{{item.key}}" bindtap="go" aria-role="button">
+    <view class="tab-mark"><image src="{{'/assets/icons/' + item.icon + (active === item.key ? '' : '-muted') + '.png'}}" /></view>
+    <text>{{item.label}}</text>
+  </view>
+</view>
