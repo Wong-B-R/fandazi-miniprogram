@@ -1,0 +1,66 @@
+<import src="/shared/cards.wxml" />
+
+<block wx:if="{{screen === 'menu'}}">
+  <view class="stack">
+    <view class="row spread"><view class="grow"><text class="heading block">今天的菜单</text><text class="small muted block compact-top">按食堂和窗口找菜</text></view><image class="small-art" src="/assets/art/greens.png" mode="aspectFit" /></view>
+    <view class="action-row"><button class="btn light medium" data-sheet="menu-hall" bindtap="openSheet"><image class="icon" src="/assets/icons/pin.png" />{{menuHallName}}</button><button class="btn light medium" data-sheet="menu-window" bindtap="openSheet"><image class="icon" src="/assets/icons/filter.png" />{{menuWindowName}}</button></view>
+    <image wx:if="{{hallPhoto}}" src="{{hallPhoto}}" style="width:100%;height:260rpx;border-radius:28rpx" mode="aspectFill"/>
+    <text class="section-title compact-top">推荐菜品</text>
+    <block wx:for="{{dishes}}" wx:key="id"><template is="dish-row" data="{{item: item}}" /></block>
+    <template wx:if="{{!dishes.length}}" is="empty" data="{{message: '这个窗口暂时没有菜品', icon: 'bowl'}}" />
+  </view>
+</block>
+
+<block wx:if="{{screen === 'dish'}}">
+  <view wx:if="{{dish}}" class="stack">
+    <view class="hero menu-dish-hero"><view class="hero-content"><template is="food-photo" data="{{photo: dish.photo, variant: 'large-slot'}}" /><view class="row spread spaced"><text class="heading">{{dish.name}}</text><text wx:if="{{dish.rating}}" class="chip paper-chip">★ {{dish.rating}}</text></view><text class="small soft block compact-top">{{dish.place}}</text></view></view>
+    <view class="row spread compact-top"><text class="section-title">同学评价（{{dish.count}}）</text><view class="text-action" bindtap="changeSort">{{sortReview === 'newest' ? '最新优先' : '高分优先'}}<image class="icon small-icon" src="/assets/icons/down-dark.png" /></view></view>
+    <block wx:for="{{reviews}}" wx:key="id"><template is="review-card" data="{{review: item}}" /></block>
+    <template wx:if="{{!reviews.length}}" is="empty" data="{{message: '暂时还没有评价', icon: 'star'}}" />
+    <button class="btn main" bindtap="reviewDish">发布评价</button>
+  </view>
+  <template wx:else is="empty" data="{{message: '这个菜品已经找不到了'}}" />
+</block>
+
+<block wx:if="{{screen === 'pick-dish'}}">
+  <view wx:if="{{meal && meal.joined && meal.status === 'ended'}}" class="stack">
+    <view class="row spread"><view class="grow"><text class="heading block">这一餐吃了什么？</text><text class="small muted block compact-top">选一道实际吃过的菜，再给它打分。</text></view><image class="small-art" src="/assets/art/corn.png" mode="aspectFit" /></view>
+    <template is="meal-summary" data="{{meal: meal}}" />
+    <view class="card row dish-row {{selectedDish === item.id ? 'warm' : ''}}" wx:for="{{dishes}}" wx:key="id" data-key="selectedDish" data-id="{{item.id}}" bindtap="onChoice">
+      <template is="food-photo" data="{{photo: item.photo, variant: 'small-slot'}}" /><view class="grow"><text class="card-title block">{{item.name}}</text><text class="muted small block compact-top">{{item.place}}</text></view>
+      <view class="select-dot {{selectedDish === item.id ? 'selected' : ''}}"><image wx:if="{{selectedDish === item.id}}" class="icon small-icon" src="/assets/icons/check-light.png" /></view>
+    </view>
+    <button class="btn main spaced" disabled="{{!selectedDish}}" bindtap="reviewDish">下一步：写评价</button>
+  </view>
+  <template wx:else is="empty" data="{{message: '饭局结束后，参加过的同学可以评价菜品。', icon: 'star'}}" />
+</block>
+
+<block wx:if="{{screen === 'review'}}">
+  <view wx:if="{{dish}}" class="stack">
+    <view class="card row dish-row"><template is="food-photo" data="{{photo: dish.photo}}" /><view class="grow"><text class="card-title block">{{dish.name}}</text><text class="small muted block compact-top">{{dish.place}}</text><text class="small accent strong block compact-top">正在评价这道菜</text></view></view>
+    <view class="card rating-card"><text class="section-title block">这道菜怎么样？</text><view class="row spread star-list"><text class="rating-star {{item <= reviewForm.stars ? 'filled' : ''}}" wx:for="{{starOptions}}" wx:key="*this" bindtap="selectRating" data-id="{{item}}" aria-role="button" aria-label="{{item}} 星">{{item <= reviewForm.stars ? '★' : '☆'}}</text></view><text class="small accent strong block center">{{reviewForm.stars ? reviewForm.stars + ' 星 · ' + starLabel : '请选择星级'}}</text></view>
+    <view class="field spaced"><text class="field-label">写几句（必填）</text><textarea class="field-value textarea review-input" value="{{reviewForm.text}}" data-key="reviewForm.text" bindinput="onInput" maxlength="200" placeholder="说说口味、份量或排队情况" /><text class="counter micro muted">{{reviewForm.text.length}} / 200</text></view>
+    <view class="row spread"><text class="field-label">加张照片</text><text class="micro muted">选填 · 最多 3 张</text></view>
+    <view class="row wrap-row review-photos">
+      <view class="thumb-wrap" wx:for="{{reviewForm.photos}}" wx:key="*this"><image class="review-thumb" src="{{item}}" mode="aspectFill" bindtap="showReviewPhoto" data-src="{{item}}" data-all="{{reviewForm.photos}}" /><text class="photo-remove" bindtap="removePhoto" data-index="{{index}}" aria-label="移除图片">×</text></view>
+      <view wx:if="{{reviewForm.photos.length < 3}}" class="upload-thumbnail" bindtap="attachReviewPhotos" aria-role="button"><image class="icon" src="/assets/icons/camera.png" /><text class="small accent">添加图片</text></view>
+      <image wx:if="{{!reviewForm.photos.length}}" class="review-decor" src="/assets/art/egg.png" mode="aspectFit" />
+    </view>
+    <button class="art-action egg action-center spaced" bindtap="submitReview"><image src="/assets/art/button-egg.png" mode="scaleToFill" /><text>发布评价</text></button>
+  </view>
+  <template wx:else is="empty" data="{{message: '这个菜品已经找不到了'}}" />
+</block>
+
+<block wx:if="{{screen === 'my-reviews'}}">
+  <view class="stack"><view wx:for="{{reviews}}" wx:key="id"><view class="row spread compact-top"><text class="section-title">{{item.dishName}}</text><text class="text-action" data-id="{{item.dishId}}" bindtap="openDish">菜品详情</text></view><template is="review-card" data="{{review: item}}" /></view><template wx:if="{{!reviews.length}}" is="empty" data="{{message: '还没有发布过菜品评价', icon: 'star'}}" /></view>
+</block>
+
+<view wx:if="{{sheet === 'menu-hall' || sheet === 'menu-window'}}" class="overlay bottom-sheet" bindtap="closeSheet">
+  <view class="sheet" catchtap="noop">
+    <view class="handle"></view><view class="row spread gutter"><text class="section-title">{{sheet === 'menu-window' ? '选择窗口' : '选择食堂'}}</text><view class="close-hit" bindtap="closeSheet" aria-role="button" aria-label="关闭"><image class="icon" src="/assets/icons/close-muted.png" /></view></view>
+    <scroll-view class="sheet-scroll" scroll-y>
+      <view wx:if="{{sheet === 'menu-hall'}}" class="options"><view class="option {{menuHall === 'all' ? 'selected' : ''}}" data-field="hall" data-id="all" bindtap="chooseMenu">全部食堂</view><view wx:for="{{halls}}" wx:key="id" class="option {{menuHall === item.id ? 'selected' : ''}}" data-field="hall" data-id="{{item.id}}" bindtap="chooseMenu">{{item.name}}</view></view>
+      <view wx:elif="{{sheet === 'menu-window'}}" class="options"><view class="option {{menuWindow === 'all' ? 'selected' : ''}}" data-field="window" data-id="all" bindtap="chooseMenu">全部窗口</view><view wx:for="{{menuWindows}}" wx:key="id" class="option {{menuWindow === item.id ? 'selected' : ''}}" data-field="window" data-id="{{item.id}}" bindtap="chooseMenu">{{item.label}}</view></view>
+    </scroll-view>
+  </view>
+</view>

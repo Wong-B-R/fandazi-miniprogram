@@ -1,0 +1,130 @@
+<import src="/shared/cards.wxml" />
+
+<block wx:if="{{screen === 'create'}}">
+  <view class="row spread form-heading gutter"><text class="heading">发起一桌饭局</text><image class="small-art" src="/assets/art/noodle.png" mode="aspectFit" /></view>
+  <view class="field"><text class="field-label">饭局名称</text><input class="field-value input" value="{{form.name}}" maxlength="24" data-key="form.name" bindinput="onInput" placeholder="给饭局起个名字" /></view>
+  <view class="row">
+    <picker class="field between-fields" mode="date" start="{{today}}" value="{{form.date}}" data-key="form.date" bindchange="onInput">
+      <text class="field-label">约饭日期</text><view class="row spread field-value"><text>{{form.date}}</text><image class="icon small-icon" src="/assets/icons/down-dark.png" /></view>
+    </picker>
+    <picker class="field between-fields" mode="time" value="{{form.time}}" data-key="form.time" bindchange="onInput">
+      <text class="field-label">集合时间</text><view class="row spread field-value"><text>{{form.time}}</text><image class="icon small-icon" src="/assets/icons/down-dark.png" /></view>
+    </picker>
+  </view>
+  <view wx:if="{{conflict}}" class="card warm small accent">{{conflict}}</view>
+  <picker class="field" range="{{halls}}" range-key="name" bindchange="chooseFormHall"><text class="field-label">用餐食堂</text><view class="row spread field-value"><text>{{formHall.name}}</text><image class="icon small-icon" src="/assets/icons/down-dark.png" /></view></picker>
+  <picker class="field" range="{{formWindows}}" range-key="label" bindchange="chooseFormWindow"><text class="field-label">我计划去的窗口</text><view class="row spread field-value"><text>{{formWindow.label || '请选择用餐窗口'}}</text><image class="icon small-icon" src="/assets/icons/down-dark.png" /></view></picker>
+  <view class="field" bindtap="openPosition"><text class="field-label">集合点</text><view class="field-value row spread"><text class="grow">{{form.spot || '请选择集合点'}}</text><image class="icon small-icon" src="/assets/icons/right.png"/></view></view>
+  <view class="card row spread size-card gutter">
+    <view><text class="strong small">人数上限</text><text class="micro muted block">含发起人</text></view>
+    <view class="row"><button class="btn quiet step" bindtap="step" data-step="-1" disabled="{{form.capacity <= 2}}" aria-label="减少人数"><image class="icon" src="/assets/icons/minus.png" /></button><text class="small strong">{{form.capacity}} 人</text><button class="btn quiet step" bindtap="step" data-step="1" disabled="{{form.capacity >= 6}}" aria-label="增加人数"><image class="icon" src="/assets/icons/plus.png" /></button></view>
+  </view>
+  <view class="field"><text class="field-label">备注</text><textarea class="field-value textarea meal-notes" value="{{form.notes}}" maxlength="255" data-key="form.notes" bindinput="onInput" placeholder="例如 在楼梯口碰头，点完餐一起找座。" /><text class="counter muted micro">{{form.notes.length}} / 255</text></view>
+  <button class="art-action rice action-center" disabled="{{!!conflict}}" bindtap="publish"><image src="/assets/art/button-rice.png" mode="scaleToFill" /><text>{{conflict ? '请调整时间' : '发布饭局'}}</text></button>
+</block>
+
+<block wx:if="{{screen === 'detail'}}">
+  <template wx:if="{{!meal}}" is="empty" data="{{message: '这个饭局已经找不到了'}}" />
+  <view wx:else class="stack">
+    <template is="meal-hero" data="{{meal: meal}}" />
+    <view class="card" bindtap="previewMeeting">
+      <view class="row spread wrap-row"><view class="row"><image class="icon small-icon" src="/assets/icons/clock.png" /><text class="small soft">{{meal.fullTime}}</text></view><view class="row"><image class="icon small-icon" src="/assets/icons/pin.png" /><text class="small soft">{{meal.spot}}</text></view></view>
+      <view class="row spread compact-top"><text class="small muted">{{meal.hallName}} · {{meal.campus}}</text><text wx:if="{{meal.sign}}" class="chip">{{meal.sign.name}} {{meal.sign.no}} 〉</text><text wx:else class="text-action">预览集合点 〉</text></view>
+    </view>
+    <view class="row spread compact-top"><text class="section-title">计划去的窗口</text><button wx:if="{{!conflict && (meal.status === 'open' || (meal.status === 'full' && meal.joined))}}" class="btn slim light" bindtap="openWindows">{{meal.joined ? '换个窗口' : '选其他窗口'}}</button></view>
+    <view class="card window-list">
+      <view wx:for="{{meal.windows}}" wx:key="id" class="row window-row {{index ? 'rule-top' : ''}}">
+        <view class="tile-icon"><image class="icon" src="/assets/icons/pin.png" /></view>
+        <view class="grow"><text class="strong block">{{item.label}}</text><text class="small muted block">{{item.hallName}} · {{item.count}} 人选了这里</text></view>
+        <text wx:if="{{item.picked}}" class="chip good">已选</text>
+        <button wx:elif="{{!conflict && (meal.status === 'open' || (meal.status === 'full' && meal.joined))}}" class="btn slim quiet" data-id="{{item.id}}" bindtap="chooseListedWindow">{{meal.joined ? '改选' : '加入'}}</button>
+      </view>
+      <view wx:if="{{!conflict && (meal.status === 'open' || (meal.status === 'full' && meal.joined))}}" class="row window-row rule-top" bindtap="openWindows" aria-role="button">
+        <image class="icon icon-gutter" src="/assets/icons/plus.png" /><view class="grow"><text class="strong block">选择其他窗口</text><text class="small muted block">可添加本食堂已有窗口</text></view><image class="icon small-icon" src="/assets/icons/right.png" />
+      </view>
+    </view>
+    <view class="card note"><text class="small strong block">发起人备注</text><text class="body soft block compact-top">{{meal.notes || '发起人没有填写备注。'}}</text></view>
+    <view class="card row">
+      <view class="avatar-stack"><view wx:for="{{meal.members}}" wx:key="userId" class="avatar ava-{{item.tone}}">{{item.initial}}</view></view>
+      <view class="grow"><text class="small strong block">{{meal.hostName}} · 发起人</text><text class="small muted block">校园已认证</text></view>
+      <button wx:if="{{meal.sign}}" class="btn quiet slim" bindtap="openChat">进群聊</button>
+    </view>
+    <view wx:if="{{meal.joined && meal.status === 'ended'}}" class="stack">
+      <view class="card warm"><text class="strong block">饭局已结束</text><text class="small muted block">{{meal.chatClosed ? '临时群聊已关闭。' : '群聊在饭局结束 24 小时后关闭。'}}</text><text wx:if="{{!meal.chatClosed}}" class="text-action" data-screen="chat" data-id="{{meal.id}}" bindtap="go">查看群聊消息</text></view>
+      <button class="btn main" data-screen="pick-dish" data-id="{{meal.id}}" bindtap="go"><image class="icon" src="/assets/icons/star.png" />评价吃过的菜</button>
+    </view>
+    <view wx:elif="{{meal.joined && (meal.status === 'open' || meal.status === 'full' || meal.status === 'running')}}" class="action-row">
+      <button wx:if="{{meal.hosting && meal.canManage}}" class="btn light" data-kind="cancel" bindtap="showExit">取消饭局</button>
+      <button wx:elif="{{meal.canManage}}" class="btn light" data-screen="reminder" data-id="{{meal.id}}" data-from="mine" bindtap="go">开饭提醒</button>
+      <button class="btn main" data-screen="gather" data-id="{{meal.id}}" bindtap="go">查看集合点</button>
+    </view>
+    <view wx:elif="{{conflict}}" class="card warm small accent">{{conflict}}</view>
+    <block wx:elif="{{meal.status === 'open'}}"><button class="btn main" bindtap="joinPrompt">加入饭局</button><text class="small muted">可在确认时选择计划去的窗口</text></block>
+    <block wx:else><text class="small muted">{{meal.status === 'full' ? '这个饭局已没有空位' : (meal.status === 'cancelled' ? '发起人已取消这场饭局' : '这场饭局已停止报名')}}</text><button class="btn light" bindtap="openSquare">看看别的饭局</button></block>
+  </view>
+</block>
+
+<include src="./meeting.wxml" />
+
+<block wx:if="{{screen === 'my-meals'}}">
+  <view wx:if="{{profile}}" class="stack">
+    <view class="segments"><view class="segment {{historyTab === 'hosting' ? 'active' : ''}}" data-id="hosting" bindtap="changeHistory">我发起的</view><view class="segment {{historyTab === 'joined' ? 'active' : ''}}" data-id="joined" bindtap="changeHistory">我参加的</view></view>
+    <view class="row spread"><text class="strong small">{{historyTab === 'hosting' ? '只看进行中' : '只看当前参加'}}</text><switch checked="{{currentOnly}}" color="#9f351e" bindchange="toggleCurrent" /></view>
+    <text class="section-title">{{currentOnly ? '当前参加' : '当前饭局'}}</text>
+    <block wx:for="{{activeMeals}}" wx:key="id"><template is="my-meal-record" data="{{item: item}}" /></block>
+    <template wx:if="{{!activeMeals.length}}" is="empty" data="{{message: '暂时没有进行中的饭局'}}" />
+    <block wx:if="{{!currentOnly}}"><text class="section-title compact-top">历史记录</text><block wx:for="{{history}}" wx:key="id"><template is="my-meal-record" data="{{item: item}}" /></block><template wx:if="{{!history.length}}" is="empty" data="{{message: '暂无历史饭局'}}" /></block>
+  </view>
+  <button wx:else class="btn main" data-screen="login" bindtap="go">手机号登录</button>
+</block>
+
+<template name="my-meal-record">
+  <view class="card">
+    <view class="row spread"><text class="card-title grow">{{item.name}}</text><text class="chip {{item.joined && item.canManage && !item.hosting ? 'good' : 'soft-chip'}}">{{item.joined && item.canManage && !item.hosting ? '已加入' : item.statusText}}</text></view>
+    <text class="block small muted compact-top">{{item.when}}　{{item.place}}</text>
+    <view class="hint small spaced">{{item.notes || '发起人没有填写备注。'}}</view>
+    <view class="row spread compact-top">
+      <view class="row"><text class="text-action" data-id="{{item.id}}" bindtap="openMeal">查看详情</text><text wx:if="{{item.canManage}}" class="chip {{item.full ? 'alert' : 'good'}}">{{item.memberCount}} / {{item.capacity}} 人</text></view>
+      <text wx:if="{{item.canManage}}" class="text-action" data-id="{{item.id}}" data-kind="{{item.hosting ? 'cancel' : 'leave'}}" bindtap="showExit">{{item.hosting ? '取消饭局' : '退出饭局'}}</text>
+    </view>
+  </view>
+</template>
+
+<view wx:if="{{sheet === 'windows' || sheet === 'join'}}" class="overlay bottom-sheet" bindtap="closeSheet">
+  <view class="sheet" catchtap="noop">
+    <view class="handle"></view>
+    <view class="row spread gutter"><text class="section-title">{{sheet === 'windows' ? '选择已有窗口' : '确认加入饭局'}}</text><view class="close-hit" bindtap="closeSheet" aria-role="button" aria-label="关闭"><image class="icon" src="/assets/icons/close-muted.png" /></view></view>
+    <block wx:if="{{sheet === 'windows'}}">
+      <scroll-view class="sheet-scroll" scroll-y><view class="options">
+        <view class="option {{selectedWindow === item.id ? 'selected' : ''}}" wx:for="{{windows}}" wx:key="id" data-id="{{item.id}}" bindtap="pickWindow"><image class="icon" src="/assets/icons/pin.png" /><view class="grow"><text class="strong block">{{item.label}}</text><text class="small muted block">{{item.hallName}}</text></view><view class="radio"></view></view>
+      </view></scroll-view>
+      <button class="btn main spaced" bindtap="confirmWindow">{{meal.joined ? '保存窗口' : '确认选择'}}</button>
+    </block>
+    <block wx:else>
+      <text class="block small muted gutter">加入后会自动进入本场饭局的临时群聊。</text>
+      <template is="meal-summary" data="{{meal: meal}}" />
+      <view class="card row warm spaced" wx:for="{{meal.windows}}" wx:key="id" wx:if="{{item.id === selectedWindow}}"><image class="icon" src="/assets/icons/pin.png" /><view class="grow"><text class="strong block">{{item.label}}</text><text class="small muted block">{{item.hallName}}</text></view><text class="chip paper-chip">已选</text></view>
+      <view class="action-row spaced"><button class="btn light" bindtap="closeSheet">再想想</button><button class="art-action drum" disabled="{{!!conflict}}" bindtap="joinMeal"><view class="bone"></view><view class="roast"></view><text>确认加入</text></button></view>
+    </block>
+  </view>
+</view>
+
+<view wx:if="{{modal === 'created' || modal === 'joined' || modal === 'manage'}}" class="overlay" bindtap="closeModal">
+  <view class="modal" catchtap="noop">
+    <view class="close-hit modal-close" bindtap="closeModal" aria-role="button" aria-label="关闭"><image class="icon" src="/assets/icons/close-muted.png" /></view>
+    <block wx:if="{{modal === 'manage'}}">
+      <view class="tile-icon modal-mark"><image class="icon" src="/assets/icons/info.png" /></view>
+      <text class="section-title block">{{dialog.kind === 'cancel' ? '确定取消这场饭局？' : (dialog.late ? '马上就开饭了' : '要退出这个饭局吗？')}}</text>
+      <text class="body soft block spaced">{{dialog.kind === 'cancel' ? '取消后会通知已加入的同学，临时群聊也会停止发消息。' : (dialog.late ? '如果还来得及，可以先在群里和大家说一声。临近开饭退出会记入信用记录。' : '退出后会释放席位，也会退出临时群聊。你还可以在历史饭局里查看这条记录。')}}</text>
+      <view class="action-row spaced"><button class="btn light" bindtap="closeModal">{{dialog.kind === 'cancel' ? '保留饭局' : (dialog.late ? '继续参加' : '再想想')}}</button><button class="btn danger" bindtap="confirmManage">{{dialog.kind === 'cancel' ? '确认取消' : (dialog.late ? '仍要退出' : '确认退出')}}</button></view>
+    </block>
+    <block wx:else>
+      <image class="modal-art" src="{{modal === 'created' ? '/assets/art/rice.png' : '/assets/art/duochat.png'}}" mode="aspectFit" />
+      <text class="section-title block">{{modal === 'created' ? '饭局已发布' : '已加入临时群聊'}}</text>
+      <text class="body soft block spaced">{{meal.sign.name}} {{meal.sign.no}} · {{meal.hallName}} {{meal.spot}}。进群可以发快捷消息、分享位置或展示集合牌。</text>
+      <button wx:if="{{modal === 'created'}}" class="btn main spaced" data-tab="hosting" bindtap="openMyMeals">查看我发起的饭局</button>
+      <button wx:else class="art-action dumpling action-center spaced" bindtap="openChat"><image src="/assets/art/button-dumpling.png" mode="scaleToFill" /><text>去看看</text></button>
+      <button class="btn light medium compact-top" bindtap="closeModal">{{modal === 'created' ? '关闭' : '稍后再看'}}</button>
+    </block>
+  </view>
+</view>
