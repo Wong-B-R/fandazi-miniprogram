@@ -118,10 +118,11 @@ function signOut() {
   otp = null
 }
 
-function updateCampus(id, status) {
+function updateCampus(id, status, reason = '') {
   write(state => {
     if (!state.profile || state.profile.id !== id) return
     state.profile.campus.state = status
+    state.profile.campus.reason = reason
     state.accounts[id] = state.profile
   })
 }

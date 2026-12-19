@@ -52,7 +52,7 @@
 </block>
 
 <block wx:if="{{screen === 'my-reviews'}}">
-  <view class="stack"><view wx:for="{{reviews}}" wx:key="id"><view class="row spread compact-top"><text class="section-title">{{item.dishName}}</text><text class="text-action" data-id="{{item.dishId}}" bindtap="openDish">菜品详情</text></view><template is="review-card" data="{{review: item}}" /></view><template wx:if="{{!reviews.length}}" is="empty" data="{{message: '还没有发布过菜品评价', icon: 'star'}}" /></view>
+  <view class="stack"><view wx:for="{{reviews}}" wx:key="id"><view class="row spread compact-top"><text class="section-title">{{item.dishName}} · {{item.statusText}}</text><text wx:if="{{item.available}}" class="text-action" data-id="{{item.dishId}}" bindtap="openDish">菜品详情</text></view><text wx:if="{{item.reason}}" class="accent block spaced">驳回理由：{{item.reason}}</text><template is="review-card" data="{{review: item}}" /></view><template wx:if="{{!reviews.length}}" is="empty" data="{{message: '还没有发布过菜品评价', icon: 'star'}}" /></view>
 </block>
 
 <view wx:if="{{sheet === 'menu-hall' || sheet === 'menu-window'}}" class="overlay bottom-sheet" bindtap="closeSheet">

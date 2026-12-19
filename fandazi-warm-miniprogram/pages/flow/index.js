@@ -62,7 +62,7 @@ Page({
   },
   onShow() {
     if (['menu','dish','review','my-reviews','pick-dish'].includes(this.data.screen)) {
-      food.menu().then(menu => {
+      food.menu(this.data.screen === 'my-reviews').then(menu => {
         if (!this._alive) return
         this.menu = menu
         this.refresh()
