@@ -1,3 +1,4 @@
+const food = require('../../shared/food')
 const store = require('../../shared/store')
 const view = require('../../shared/view')
 
@@ -12,10 +13,14 @@ const entries = [
 Page({
   data: { profile: null, rows: [], unread: 0, initials: '' },
   onShow() {
+    this.refresh()
+    food.syncCampus().then(() => this.refresh()).catch(view.error)
+  },
+  refresh() {
     store.deliverReminders()
     const state = store.read()
     const profile = state.profile
-    const verification = profile ? ({ approved: '已认证', unverified: '去认证', pending: '审核中' })[profile.campus.state] : ''
+    const verification = profile ? ({ approved: '已认证', unverified: '去认证', pending: '审核中', rejected: '已驳回' })[profile.campus.state] : ''
     this.setData({ profile, rows: entries.map(x => ({ ...x, tag: x.key === 'verification' ? verification : '' })), unread: view.unread(state), initials: profile ? profile.name[0] : '' })
   },
   open(e) {

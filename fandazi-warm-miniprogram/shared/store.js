@@ -118,6 +118,15 @@ function signOut() {
   otp = null
 }
 
+function updateCampus(id, status, reason = '') {
+  write(state => {
+    if (!state.profile || state.profile.id !== id) return
+    state.profile.campus.state = status
+    state.profile.campus.reason = reason
+    state.accounts[id] = state.profile
+  })
+}
+
 function certify(kind) {
   return write(state => {
     const profile = gate(state.profile, false)
@@ -402,6 +411,6 @@ function addReview(data) {
 }
 
 module.exports = {
-  scheduleConflict, MEAL_DURATION, visible, unread, markChatRead, pinSeat, read, status, member, chatClosed, sendCode, login, signOut, certify, createMeal, join, attachWindow,
+  scheduleConflict, MEAL_DURATION, visible, unread, markChatRead, pinSeat, read, status, member, chatClosed, sendCode, login, signOut, updateCampus, certify, createMeal, join, attachWindow,
   selectWindow, leave, cancel, markRead, sendMessage, checkIn, setReminder, deliverReminders, addReview
 }

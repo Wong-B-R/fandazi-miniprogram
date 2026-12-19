@@ -1,3 +1,4 @@
+const food = require('../../shared/food')
 const store = require('../../shared/store')
 const time = require('../../shared/time')
 const view = require('../../shared/view')
@@ -60,6 +61,14 @@ Page({
     this.setData(patch)
   },
   onShow() {
+    if (['menu','dish','review','my-reviews','pick-dish'].includes(this.data.screen)) {
+      food.menu(this.data.screen === 'my-reviews').then(menu => {
+        if (!this._alive) return
+        this.menu = menu
+        this.refresh()
+      }).catch(view.error)
+    }
+    if (this.data.screen === 'verification') food.syncCampus().then(() => this.refresh()).catch(view.error)
     this.refresh()
     if (this.data.screen === 'login') this.clockTick()
     if (mealPages.includes(this.data.screen)) {
@@ -84,7 +93,13 @@ Page({
     if (mealPages.includes(screen)) Object.assign(patch, this.mealData(state))
     if (screen === 'create') Object.assign(patch, this.createData(state))
     if (screen === 'my-meals' || screen === 'credit') Object.assign(patch, this.personalMeals(state))
-    if (['menu', 'dish', 'review', 'my-reviews', 'pick-dish'].includes(screen)) Object.assign(patch, this.dishData(state))
+    if (['menu', 'dish', 'review', 'my-reviews', 'pick-dish'].includes(screen)) {
+      if (!this.menu) return
+      Object.assign(state, this.menu)
+      patch.halls = state.halls
+      patch.cover = (state.halls.find(h => h.id === this.data.menuHall) || {}).cover || ''
+      Object.assign(patch, this.dishData(state))
+    }
     if (screen === 'messages') Object.assign(patch, this.messageData(state))
     this.setData(patch)
   },
@@ -393,18 +408,16 @@ Page({
     const form = this.data.reviewForm
     this.submitting = true
     try {
-      const photos = await Promise.all(form.photos.map(path => new Promise(resolve => {
-        if (path.includes('/usr/') || !wx.getFileSystemManager) { resolve(path); return }
-        wx.getFileSystemManager().saveFile({ tempFilePath: path, success: r => resolve(r.savedFilePath), fail: () => resolve(path) })
-      })))
+      const photos = await Promise.all(form.photos.map(food.encode))
+      const dishId = this.params.id
+      await food.call('review', { ...form, photos, dishId: Number(dishId) })
       if (!this._alive) return
-      const dishId = store.addReview({ ...form, photos, dishId: this.params.id, mealId: this.params.meal })
       this.reviewSent = true
       const previous = getCurrentPages().slice(-2, -1)[0]
       if (previous && previous.data.screen === 'dish' && previous.params.id === dishId) {
         wx.navigateBack()
       } else this.start('dish', { id: dishId }, true)
-      view.toast('评价已发布')
+      view.toast('评价已提交，等待审核')
     } catch (e) { view.error(e) } finally { this.submitting = false }
   },
   notice(e) {
@@ -456,8 +469,11 @@ Page({
     } catch (e) { view.toast(e.message) }
   },
   removeDocument() { this.setData({ documentPhoto: '' }) },
-  submitDocument() {
+  async submitDocument() {
     if (!this.data.documentPhoto) { view.toast('请先选择证件照片'); return }
+    try {
+      await food.call('campus', { kind: this.data.documentKind, photo: await food.encode(this.data.documentPhoto) })
+    } catch (e) { view.error(e); return }
     this.safe(() => store.certify(this.data.documentKind), () => {
       this.setData({ documentPhoto: '', renewing: false }); this.refresh()
     })
