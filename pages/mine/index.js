@@ -13,12 +13,12 @@ const entries = [
 Page({
   data: { profile: null, rows: [], unread: 0, initials: '' },
   onShow() {
-    this.render()
-    // 先同步后端身份/认证状态，再拉一次站内通知（开饭提醒只弹本人一次）
-    api.syncIdentity(() => this.render())
-    api.syncNotifications(list => {
+    api.syncIdentity(() => {
       this.render()
-      this.popupOnce(list)
+      api.syncNotifications(list => {
+        this.render()
+        this.popupOnce(list)
+      })
     })
   },
   render() {

@@ -10,15 +10,16 @@ const directions = ['左侧','正前方','右侧','对面']
 const distances = ['旁边','5 米','10 米','15 米','20 米','不确定']
 const features = ['靠窗','靠墙','靠过道','长桌','四人桌','六人桌']
 const types = ['餐饮窗口','公共设施']
-const facilities = ['楼梯口','餐盘回收处','饮水机','入口','洗手池']
 function picker(state,hallId,draft) {
   const hall = state.halls.find(h => h.id === hallId)
   const windows = state.windows.filter(w=>w.hallId===hallId && w.floor)
-  const floors = [...new Set(windows.map(w=>w.floor))]
+  const facilities = (state.facilities||[]).filter(f=>f.hallId===hallId)
+  const floors = [...new Set([...windows,...facilities].map(w=>w.floor))]
   const floor = draft.floor || floors[0]
-  const kind = draft.kind || types[0]
-  const anchors = kind===types[0] ? windows.filter(w=>w.floor===floor) :
-    facilities.map((name,i)=>({id: hallId+'-'+floor+'-'+i,name}))
+  const groups = [windows,facilities].map(items=>items.filter(w=>w.floor===floor))
+  const available = types.filter((t,i)=>groups[i].length)
+  const kind = available.includes(draft.kind) ? draft.kind : available[0]
+  const anchors = groups[types.indexOf(kind)] || []
   const anchor = draft.anchorId ? anchors.find(a=>a.id===draft.anchorId) : anchors[0]
   const {direction='',distance='',tags=[]} = draft
   if (!hall || !anchor || !floors.includes(floor) || !types.includes(kind) ||
@@ -28,7 +29,7 @@ function picker(state,hallId,draft) {
   const label = floor+' · '+anchor.name+direction+suffix
   const point = { hallId, floor, kind, anchorId:anchor.id, anchorName:anchor.name, direction,distance,tags,
     label, detail:tags.join(' · ') }
-  const options = {floor:floors,kind:types,anchorId:anchors,direction:directions,distance:distances,tags:features}
+  const options = {floor:floors,kind:available,anchorId:anchors,direction:directions,distance:distances,tags:features}
   const titles = ['所在楼层','参照物','', '面向'+anchor.name+'，你在哪一侧？','距离','座位特征']
   const rows = Object.keys(options).map((key,i)=>({key,title:titles[i], choices:options[key].map(v=>({
     value:v.id||v,text:v.name||v,active:key==='tags'?tags.includes(v):point[key]===(v.id||v)

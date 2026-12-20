@@ -51,14 +51,20 @@
 </block>
 
 <block wx:if="{{screen === 'my-reviews'}}">
-  <view class="stack"><view wx:for="{{reviews}}" wx:key="id"><view class="row spread compact-top"><text class="section-title">{{item.dishName}}</text><text class="text-action" data-id="{{item.dishId}}" bindtap="openDish">菜品详情</text></view><template is="review-card" data="{{review: item}}" /></view><template wx:if="{{!reviews.length}}" is="empty" data="{{message: '还没有发布过菜品评价', icon: 'star'}}" /></view>
+  <view class="stack"><view wx:for="{{reviews}}" wx:key="id"><view class="row spread compact-top"><text class="section-title">{{item.dishName}}</text><text class="text-action" data-id="{{item.dishId}}" bindtap="openDish">菜品详情</text></view><template is="review-card" data="{{review: item}}" />
+    <view wx:if="{{item.state === 'rejected'}}" class="card warm stack">
+      <text selectable>驳回理由　{{item.reason}}</text>
+      <button wx:if="{{item.available}}" class="btn light" data-id="{{item.dishId}}" data-party="{{item.partyId}}" bindtap="reviewDish">重新填写</button>
+      <text wx:else class="small muted">菜品暂未上架</text>
+    </view>
+    </view><template wx:if="{{!reviews.length}}" is="empty" data="{{message: '还没有发布过菜品评价', icon: 'star'}}" /></view>
 </block>
 
 <view wx:if="{{sheet === 'menu-hall' || sheet === 'menu-window'}}" class="overlay bottom-sheet" bindtap="closeSheet">
   <view class="sheet" catchtap="noop">
     <view class="handle"></view><view class="row spread gutter"><text class="section-title">{{sheet === 'menu-window' ? '选择窗口' : '选择食堂'}}</text><view class="close-hit" bindtap="closeSheet" aria-role="button" aria-label="关闭"><image class="icon" src="/assets/icons/close-muted.png" /></view></view>
     <scroll-view class="sheet-scroll" scroll-y>
-      <view wx:if="{{sheet === 'menu-hall'}}" class="options"><view class="option {{menuHall === 'all' ? 'selected' : ''}}" data-field="hall" data-id="all" bindtap="chooseMenu">全部食堂</view><view wx:for="{{halls}}" wx:key="id" class="option {{menuHall === item.id ? 'selected' : ''}}" data-field="hall" data-id="{{item.id}}" bindtap="chooseMenu">{{item.name}}</view></view>
+      <view wx:if="{{sheet === 'menu-hall'}}" class="options"><view class="option {{menuHall === 'all' ? 'selected' : ''}}" data-field="hall" data-id="all" bindtap="chooseMenu">全部食堂</view><view wx:for="{{halls}}" wx:key="id" class="option {{menuHall === item.id ? 'selected' : ''}}" data-field="hall" data-id="{{item.id}}" bindtap="chooseMenu"><image wx:if="{{item.cover}}" class="review-thumb" mode="aspectFill" src="{{item.cover}}" />{{item.name}}</view></view>
       <view wx:elif="{{sheet === 'menu-window'}}" class="options"><view class="option {{menuWindow === 'all' ? 'selected' : ''}}" data-field="window" data-id="all" bindtap="chooseMenu">全部窗口</view><view wx:for="{{menuWindows}}" wx:key="id" class="option {{menuWindow === item.id ? 'selected' : ''}}" data-field="window" data-id="{{item.id}}" bindtap="chooseMenu">{{item.label}}</view></view>
     </scroll-view>
   </view>

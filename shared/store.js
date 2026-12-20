@@ -69,7 +69,12 @@ function syncRemoteUser(userId, nickname, me) {
   write(state => {
     // remoteStatus 有值 = 后端同步进来的饭局；只保留属于当前 uid 的
     state.meals = state.meals.filter(m => m.remoteStatus === undefined || String(m.remoteUserId || '') === uid)
+    if (state.remoteUserId !== uid) {
+      state.myReviews = []
+      state.notifications = []
+    }
     state.remoteUserId = uid
+    if (state.profile) state.profile = {...state.profile}
     if (state.profile && nickname) state.profile.name = nickname
     if (state.profile && me) {
       const vs = String(me.verifyStatus || 'UNVERIFIED').toUpperCase()
@@ -78,12 +83,13 @@ function syncRemoteUser(userId, nickname, me) {
       const kind = docType === 'CAMPUS_CARD' ? '校园卡' : (docType === 'STUDENT_ID' ? '学生证' : ((state.profile.campus || {}).kind || ''))
       state.profile.campus = {
         state: vs === 'APPROVED' ? 'approved' : vs === 'PENDING' ? 'pending' : vs === 'REJECTED' ? 'rejected' : 'unverified',
+        reason: vs==='REJECTED' ? v.reason || '' : '',
         school: v.schoolName || '深圳大学',
         kind,
         requestId: v.requestId || '',
         status: v.status || ''
       }
-      if (state.accounts && state.accounts[uid]) state.accounts[uid].campus = state.profile.campus
+
     }
   })
 }
@@ -110,6 +116,7 @@ function importMeals(list) {
       if (!old) {
         state.meals.unshift(meal)
       } else {
+        if (meal.hallName) old.hallName = meal.hallName
         old.name = meal.name
         old.startsAt = meal.startsAt
         old.capacity = meal.capacity
@@ -203,7 +210,12 @@ function login(phone, code) {
 }
 
 function signOut() {
-  write(state => { state.profile = null })
+  write(state => {
+    state.profile = null
+    state.remoteUserId = ''
+    state.myReviews = []
+    state.notifications = []
+  })
   otp = null
 }
 
@@ -506,25 +518,24 @@ function importMessages(mealId, list) {
 }
 
 // 合并后端评价：opts.dropMockDishId 清掉该菜品本地演示评价；opts.replaceMine 替换「我的评价」列表
-function mergeReviews(list, opts) {
-  const o = opts || {}
-  const items = list || []
-  write(state => {
-    if (o.dropMockDishId) {
-      state.reviews = state.reviews.filter(r => !(r.dishId === o.dropMockDishId && !r.remote))
-    }
-    if (o.replaceMine) {
-      state.reviews = state.reviews.filter(r => !(r.remote && r.mine))
-    }
-    for (const it of items) {
-      const idx = state.reviews.findIndex(r => r.id === it.id)
-      if (idx >= 0) state.reviews[idx] = { ...state.reviews[idx], ...it, mine: Boolean(state.reviews[idx].mine || it.mine) }
-      else state.reviews.push(it)
-    }
+function replaceCatalog(catalog) {
+  write(state=>{
+    state.hallNames = state.hallNames || {}
+    for (const h of [...state.halls,...catalog.halls]) state.hallNames[h.id]=h.name
+    Object.assign(state,catalog)
+    state.reviews = state.reviews.filter(r=>r.remote && !r.mine)
   })
 }
 
+function saveMine(owner,list) {
+  write(state=>{ if (owner===state.remoteUserId) state.myReviews=list })
+}
+
+function mergeReviews(dishId,list) {
+  write(state=>{state.reviews=state.reviews.filter(r=>r.dishId!==dishId).concat(list)})
+}
+
 module.exports = {
-  importMeals, importMessages, importNotifications, mergeReviews, syncRemoteUser, scheduleConflict, MEAL_DURATION, visible, unread, markChatRead, pinSeat, read, status, member, chatClosed, sendCode, login, signOut, certify, createMeal, join, attachWindow,
+  replaceCatalog, saveMine, importMeals, importMessages, importNotifications, mergeReviews, syncRemoteUser, scheduleConflict, MEAL_DURATION, visible, unread, markChatRead, pinSeat, read, status, member, chatClosed, sendCode, login, signOut, certify, createMeal, join, attachWindow,
   selectWindow, leave, cancel, markRead, sendMessage, checkIn, setReminder, deliverReminders, addReview
 }
