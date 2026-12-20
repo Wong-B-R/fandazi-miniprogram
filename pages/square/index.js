@@ -57,7 +57,7 @@ Page({
   },
 
   onShow() {
-    api.syncIdentity(() => this.load())
+    api.syncIdentity(() => api.syncCatalog(() => this.load()))
   },
 
   refreshList() {

@@ -6,3 +6,4 @@ miniprogram_npm/
 .idea/
 .vscode/
 *.iml
+config.local.js

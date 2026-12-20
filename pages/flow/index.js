@@ -51,8 +51,7 @@ Page({
     const state = store.read()
     const patch = { screen, title: pageTitles[screen], active: minePages.includes(screen) || options.from === 'mine' ? 'mine' : '', from: options.from || '' }
     if (screen === 'create') {
-      const point = meeting.picker(state,'lishan',{kind:'公共设施',distance:'旁边'}).point
-      patch.form = {...this.data.form,date:time.isoDate(time.nextDay(5,12,10)),point,spot:point.label}
+      patch.form = {...this.data.form,date:time.isoDate(time.nextDay(5,12,10)),point:null,spot:''}
     }
     if (screen === 'my-meals') patch.historyTab = options.tab === 'hosting' ? 'hosting' : 'joined'
     if (screen === 'menu' && options.hall) patch.menuHall = options.hall
@@ -67,7 +66,12 @@ Page({
 
   onShow() {
     // 先确认当前 token 是哪个账号（切账号会自动清掉上一个账号的后端缓存）
-    api.syncIdentity(() => this.refresh())
+    this.dishSyncedAt = this.myReviewsSyncedAt = 0
+    api.syncIdentity(() => {
+      if (!['create','dish','menu','review','pick-dish','detail','chat','my-reviews'].includes(this.data.screen)) { this.refresh(); return }
+      api.syncCatalog(ok=>this.refreshCatalog(ok))
+    })
+
     if (this.data.screen === 'login') this.clockTick()
     if (mealPages.includes(this.data.screen)) {
       clearInterval(this.tick)
@@ -170,16 +174,6 @@ Page({
           api.syncDishReviews(this.params.id, this.data.sortReview, () => { this.dishSyncing = false; this.refresh() })
         }
       }
-      // 菜品列表：同步三道已接后端的菜品的通过评价数与评分
-      if (screen === 'menu' && state.remoteUserId) {
-        if (!this.menuSyncing && Date.now() - (this.menuSyncedAt || 0) > 2000) {
-          this.menuSyncing = true
-          this.menuSyncedAt = Date.now()
-          let left = 3
-          const fin = () => { if (--left === 0) { this.menuSyncing = false; this.refresh() } }
-          ;['chicken', 'wings', 'tomato'].forEach(id => api.syncDishReviews(id, 'newest', fin))
-        }
-      }
       // 我的评价：拉后端全部状态（待审核/通过/驳回/隐藏）
       if (screen === 'my-reviews' && state.remoteUserId) {
         if (!this.myReviewsSyncing && Date.now() - (this.myReviewsSyncedAt || 0) > 1200) {
@@ -261,6 +255,20 @@ Page({
     return { conflict, meal, chats, selectedWindow, checked: checked ? checked.action : '', arrived,pinned:pinned||null }
   },
 
+  refreshCatalog(ok) {
+    if (this.data.screen==='create') {
+      const state=store.read(), form=this.data.form
+      const win=ok && (state.windows.find(w=>w.id===form.windowId && w.hallId===form.hallId)||state.windows[0])
+      if (!win) { view.toast('暂无可用窗口，请稍后重试'); return }
+      let point=form.point
+      try { api.buildPoint(form) } catch (_) {
+        point=meeting.picker(state,win.hallId,{floor:win.floor,kind:'公共设施',distance:'旁边'}).point
+      }
+      this.setData({form:{...form,hallId:win.hallId,windowId:win.id,point,spot:point.label}})
+    }
+    this.refresh()
+  },
+
   createData(state) {
     const hall = state.halls.find(h => h.id === this.data.form.hallId)
     const choices = state.windows.filter(w => w.hallId === this.data.form.hallId).map(w => view.windowView(state, w))
@@ -285,10 +293,10 @@ Page({
     const screen = this.data.screen
     if (screen === 'my-reviews') {
       // 只展示后端返回的评价（含待审核状态），不再混本地演示评价
-      const mine = state.reviews.filter(r => r.remote && r.mine)
+      const mine = state.profile && state.myReviews || []
       return { reviews: mine.map(r => {
         const local = state.dishes.find(d => d.id === r.dishId)
-        return { ...view.reviewView(r), dishName: (local && local.name) || r.dishName || '菜品' }
+        return { ...view.reviewView(r), available:!!local, dishName: (local && local.name) || r.dishName || '菜品' }
       }) }
     }
     if (screen === 'dish' || screen === 'review') {
@@ -388,7 +396,8 @@ Page({
   publish() {
     if (this.publishing) return
     const form = this.data.form
-    const payload = api.buildCreatePayload(form)
+    let payload
+    try { payload = api.buildCreatePayload(form) } catch(e) { view.toast(e.message); return }
     this.publishing = true
     wx.showLoading({ title: '发布中' })
     wx.request({
@@ -627,7 +636,8 @@ Page({
     const entry = state.meals.find(m => m.id === this.params.id)
     // 后端饭局：快捷消息/迟到/位置分享都走 POST /api/parties/{id}/messages
     if (entry && entry.remoteStatus !== undefined) {
-      const payload = api.buildSendPayload(code, value, entry.hallId, (entry.windowIds || [])[0])
+      let payload
+      try { payload = api.buildSendPayload(code, value, entry.hallId, (entry.windowIds || [])[0]) } catch(e) { view.toast(e.message); return }
       wx.request({
         url: config.baseUrl + '/api/parties/' + this.params.id + '/messages',
         method: 'POST',
@@ -741,7 +751,7 @@ Page({
     const selected = e.currentTarget.dataset.id || this.data.selectedDish || (this.data.dish || {}).id
     if (!selected) return
     const meal = this.data.screen === 'pick-dish' || this.data.screen === 'detail' ? this.params.id : ''
-    this.start('review', { id: selected, meal })
+    this.start('review', { id: selected, meal:e.currentTarget.dataset.party || meal })
   },
 
   selectRating(e) {

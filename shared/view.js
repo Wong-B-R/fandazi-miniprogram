@@ -9,7 +9,7 @@ function windowView(state, w) {
 }
 
 function mealView(state, meal) {
-  const hall = state.halls.find(h => h.id === meal.hallId)
+  const hall = state.halls.find(h => h.id === meal.hallId) || {id:meal.hallId,name:meal.hallName || (state.hallNames||{})[meal.hallId] || meal.spot || "原食堂",campus:""}
   const current = store.member(meal, state.profile)
   const hosting = Boolean(state.profile && meal.hostId === state.profile.id)
   const left = Boolean(state.profile && !current && meal.exits.some(x => x.userId === state.profile.id))
@@ -33,8 +33,8 @@ function mealView(state, meal) {
 function dishView(state, dish) {
   const w = windowView(state, state.windows.find(item => item.id === dish.windowId))
   const entries = state.reviews.filter(r => r.dishId === dish.id && (!r.remote || r.state === 'approved'))
-  const count = entries.length
-  const total = entries.reduce((sum, r) => sum + r.stars, 0)
+  const count = dish.count == null ? entries.length : dish.count
+  const total = dish.count != null ? Number(dish.rating)*count : entries.reduce((sum, r) => sum + r.stars, 0)
   return { ...dish, place: `${w.hallName} · ${w.floor}${w.name.replace(/窗口$/, '')}`, window: w.label,
     hallId: w.hallId, count, rating: count ? (total / count).toFixed(1) : '', ratingText: count ? `★ ${ (total / count).toFixed(1) }　${count} 条评价` : '暂无评分' }
 }

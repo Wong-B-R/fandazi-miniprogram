@@ -2,29 +2,35 @@
 const config = require('../config.js')
 const store = require('./store')
 
-// 本地食堂 id -> 后端食堂 id
-const CANTEEN_TO_BACKEND = { lishan: '101', xinyuan: '102', lab: '101' }
-const CANTEEN_FROM_BACKEND = { '101': 'lishan', '102': 'xinyuan' }
+// 保持暖食版已有链接可用，新增地点、菜品直接使用数据库编号。
+const halls = {101:'lishan',102:'xinyuan'}
+const stalls = {201:'crispy',202:'glaze',203:'homefood',204:'tomato-window'}
+function local(map,id) { return map[id] || String(id) }
+function backend(map,id) { return Object.keys(map).find(k=>map[k]===id) || (/^[1-9]\d*$/.test(id) ? String(id) : null) }
 
-// 后端窗口（stall）数据
-const STALLS = [
-  { id: '201', canteenId: '101', name: '香酥鸡腿窗口', floor: '三楼', localId: 'crispy' },
-  { id: '202', canteenId: '101', name: '蜜汁烧腊窗口', floor: '三楼', localId: 'glaze' },
-  { id: '203', canteenId: '101', name: '家常快餐窗口', floor: '二楼', localId: 'homefood' },
-  { id: '204', canteenId: '102', name: '一楼快餐', floor: '一楼', localId: 'tomato-window' }
-]
-// 后端公共设施数据
-const FACILITIES = [
-  { id: '301', canteenId: '101', name: '楼梯口', floor: '三楼' },
-  { id: '302', canteenId: '101', name: '饮水机', floor: '二楼' },
-  { id: '303', canteenId: '102', name: '入口', floor: '一楼' }
-]
-// 本地窗口 id -> 后端 stallId
-const WINDOW_TO_STALL = {
-  crispy: '201', glaze: '202', homefood: '203', 'tomato-window': '204',
-  'xy-home': '204', 'xy-noodle': '204', spicy: '201', noodles: '201', 'lab-window': '201'
+function syncCatalog(done) {
+  wx.request({
+    url: config.baseUrl + '/api/food/menu',
+    header: { Authorization:'Bearer '+config.testToken },
+    success: async res => {
+      const menu = res.data && res.data.data
+      if (!menu || !menu.windows) return done(false)
+      const place = r => ({id:String(r.id), hallId:canteenLocalId(r.canteen_id), name:r.name, floor:r.floor_label})
+      const catalog = {
+        windows: menu.windows.map(r=>({...place(r),id:stallLocalId(r.id)})),
+        facilities: menu.facilities.map(place),
+        halls: await Promise.all(menu.halls.map(async r=>({id:canteenLocalId(r.id),name:r.name,campus:r.location,
+          cover:r.cover ? await downloadFoodImage(r.cover) : ''}))),
+        dishes: await Promise.all(menu.dishes.map(async r=>({id:local(BACKEND_TO_DISH,r.id),name:r.name,
+          windowId:stallLocalId(r.stall_id), rating:r.rating, count:Number(r.review_count),
+          photo:r.photo ? await downloadFoodImage(r.photo) : ''})))
+      }
+      store.replaceCatalog(catalog)
+      done(true)
+    },
+    fail:()=>done(false)
+  })
 }
-const DEFAULT_WINDOW = { lishan: 'crispy', xinyuan: 'tomato-window', lab: 'lab-window' }
 
 const DIRECTION = { '左侧': 'LEFT', '正前方': 'FRONT', '右侧': 'RIGHT', '对面': 'OPPOSITE' }
 const DISTANCE = { '旁边': 'NEAR', '5 米': 'M5', '10 米': 'M10', '15 米': 'M15', '20 米': 'M20', '不确定': 'UNKNOWN' }
@@ -32,7 +38,7 @@ const TAGS = { '靠窗': 'WINDOW', '靠墙': 'WALL', '靠过道': 'AISLE', '长�
 const STATUS_MAP = { RECRUITING: 'open', FULL: 'full', ONGOING: 'running', FINISHED: 'ended', CANCELED: 'cancelled', CANCELLED: 'cancelled' }
 
 function statusFromBackend(s) { return STATUS_MAP[String(s || '').toUpperCase()] || 'open' }
-function stallIdOfWindow(windowId) { return WINDOW_TO_STALL[windowId] || '201' }
+function stallIdOfWindow(windowId) { return backend(stalls,windowId) }
 
 // ===== 后端位置/消息 -> 本地结构 =====
 const REV_DIRECTION = { LEFT: '左侧', FRONT: '正前方', RIGHT: '右侧', OPPOSITE: '对面' }
@@ -45,7 +51,7 @@ function pointViewToLocal(pv, hallId) {
     hallId: hallId || 'lishan',
     floor: pv.floorLabel || '',
     kind: pv.anchorKind === 'FACILITY' ? '公共设施' : '餐饮窗口',
-    anchorId: pv.anchorId || '',
+    anchorId: pv.anchorKind === 'STALL' ? stallLocalId(pv.anchorId) : String(pv.anchorId),
     anchorName: pv.anchorName || '',
     direction: REV_DIRECTION[pv.directionCode] || '',
     distance: REV_DISTANCE[pv.distanceCode] || '',
@@ -98,33 +104,9 @@ function buildSendPayload(kind, value, hallId, windowId) {
   return { clientMsgId, messageKind: 'QUICK', phraseCode: kind, phraseVersion: 1 }
 }
 
-function canteenBackendId(hallId) { return CANTEEN_TO_BACKEND[hallId] || '101' }
-function canteenLocalId(canteenId) { return CANTEEN_FROM_BACKEND[String(canteenId)] || 'lishan' }
-function stallLocalId(stallId) {
-  const s = STALLS.find(x => x.id === String(stallId))
-  return s ? s.localId : 'crispy'
-}
-
-function pickStall(canteenId, localWindowId, floor, anchorName) {
-  const list = STALLS.filter(s => s.canteenId === canteenId)
-  let hit = null
-  if (anchorName) {
-    hit = list.find(s => s.name === anchorName && (!floor || s.floor === floor)) || list.find(s => s.name === anchorName)
-  }
-  if (!hit && localWindowId) hit = list.find(s => s.id === WINDOW_TO_STALL[localWindowId])
-  if (!hit && floor) hit = list.find(s => s.floor === floor)
-  return hit || list[0] || STALLS[0]
-}
-
-function pickFacility(canteenId, floor, anchorName) {
-  const list = FACILITIES.filter(f => f.canteenId === canteenId)
-  let hit = null
-  if (anchorName) {
-    hit = list.find(f => f.name === anchorName && (!floor || f.floor === floor)) || list.find(f => f.name === anchorName)
-  }
-  if (!hit && floor) hit = list.find(f => f.floor === floor)
-  return hit || list[0] || FACILITIES[0]
-}
+function canteenBackendId(id) { return backend(halls,id) }
+function canteenLocalId(id) { return local(halls,id) }
+function stallLocalId(id) { return local(stalls,id) }
 
 function mapCodes(p) {
   return {
@@ -136,26 +118,25 @@ function mapCodes(p) {
 
 // 把本地表单里的集合点转成后端 PointRequest 格式
 function buildPoint(form) {
-  const canteenId = canteenBackendId(form.hallId)
   const p = form.point || {}
-  const codes = mapCodes(p)
-  if (p.kind === '公共设施') {
-    const f = pickFacility(canteenId, p.floor, p.anchorName)
-    return { floorLabel: f.floor, anchorKind: 'FACILITY', anchorId: f.id, ...codes }
-  }
-  const s = pickStall(canteenId, form.windowId, p.floor, p.anchorName)
-  return { floorLabel: s.floor, anchorKind: 'STALL', anchorId: s.id, ...codes }
+  const state = store.read()
+  const facility = p.kind === '公共设施'
+  const choices = facility ? state.facilities : state.windows
+  const anchor = (choices || []).find(x=>x.hallId===form.hallId && x.floor===p.floor && x.id===p.anchorId)
+  if (!anchor) throw Error('请重新选择有效的集合点')
+  return {floorLabel:anchor.floor, anchorKind:facility?'FACILITY':'STALL',
+    anchorId:facility?anchor.id:stallIdOfWindow(anchor.id), ...mapCodes(p)}
 }
 
 // 组装 POST /api/parties 的请求体
 function buildCreatePayload(form) {
   const canteenId = canteenBackendId(form.hallId)
-  const stall = pickStall(canteenId, form.windowId, '', '')
+  if (!store.read().windows.some(w=>w.hallId===form.hallId && w.id===form.windowId)) throw Error('请重新选择有效的窗口')
   return {
     title: form.name,
     mealTime: form.date + 'T' + form.time + ':00+08:00',
     canteenId: canteenId,
-    stallId: stall.id,
+    stallId: stallIdOfWindow(form.windowId),
     capacity: Number(form.capacity),
     remark: form.notes || '',
     signFoodCode: canteenId === '102' ? 'rice' : 'leg',
@@ -166,23 +147,24 @@ function buildCreatePayload(form) {
 // ========== 当前后端身份同步 ==========
 // 调 /api/me/profile 确认当前 token 对应的账号，切换账号时自动清掉上一个账号的后端饭局缓存
 function syncIdentity(done) {
+  const token = config.testToken
+  const finish = me => {
+    if (token !== config.testToken) return
+    if (me) store.syncRemoteUser(me.userId, me.nickname, me)
+    else store.syncRemoteUser('', '', {verifyStatus:'UNVERIFIED'})
+    if (done) done()
+  }
   wx.request({
     url: config.baseUrl + '/api/me/profile',
-    method: 'GET',
-    header: { 'Authorization': 'Bearer ' + config.testToken },
-    success: res => {
-      if (res.statusCode === 200 && res.data && res.data.code === 'OK' && res.data.data) {
-        const me = res.data.data
-        store.syncRemoteUser(me.userId, me.nickname, me)
-      }
-      if (done) done()
-    },
-    fail: () => { if (done) done() }
+    header: { Authorization:'Bearer '+token },
+    success: res => finish(res.statusCode===200 && res.data && res.data.code==='OK' && res.data.data),
+    fail: () => finish(null)
   })
 }
 
 // 拉取后端站内通知并合并进本地（返回原始列表，方便页面找待弹窗提醒）
 function syncNotifications(done) {
+  const owner = store.read().remoteUserId
   wx.request({
     url: config.baseUrl + '/api/me/notifications',
     method: 'GET',
@@ -191,6 +173,7 @@ function syncNotifications(done) {
     success: res => {
       if (res.statusCode === 200 && res.data && res.data.code === 'OK') {
         const state = store.read()
+        if (owner !== state.remoteUserId) return done && done([])
         const profileId = (state.profile && state.profile.id) || 'demo'
         const list = (res.data.data || {}).list || res.data.data || []
         const mapped = list.map(n => ({
@@ -224,9 +207,8 @@ function markNotificationRead(notificationId) {
 }
 
 // ===== 菜品/评价：本地 seed 菜品 id -> 后端菜品 id =====
-const DISH_TO_BACKEND = { chicken: '401', wings: '402', tomato: '403' }
 const BACKEND_TO_DISH = { '401': 'chicken', '402': 'wings', '403': 'tomato' }
-function dishBackendId(localId) { return DISH_TO_BACKEND[localId] || null }
+function dishBackendId(localId) { return backend(BACKEND_TO_DISH,localId) }
 
 function parseTime(v) {
   if (!v) return Date.now()
@@ -266,7 +248,7 @@ function downloadFoodImage(key) {
 }
 
 function mapBackendReview(r, opts) {
-  const localDishId = (opts && opts.dishId) || BACKEND_TO_DISH[String(r.dish_id)] || ''
+  const localDishId = (opts && opts.dishId) || local(BACKEND_TO_DISH,r.dish_id)
   return {
     id: 'bk-' + String(r.id),
     remote: true,
@@ -274,6 +256,8 @@ function mapBackendReview(r, opts) {
     userId: opts && opts.mine ? 'remote-me' : 'remote-' + String(r.id),
     author: r.nickname || '同学',
     dishId: localDishId,
+    reason: opts && opts.mine && r.state==='rejected' ? r.reason || '' : '',
+    partyId:r.party_id || '',
     dishName: r.name || '',
     stars: Number(r.stars) || 0,
     text: r.content || '',
@@ -303,7 +287,7 @@ function syncDishReviews(localDishId, sort, done) {
       if (res.statusCode === 200 && res.data && res.data.code === 'OK' && res.data.data) {
         const list = (res.data.data.reviews || []).map(r => mapBackendReview(r, { dishId: localDishId, mine: false }))
         finishReviewPhotos(list, () => {
-          store.mergeReviews(list, { dropMockDishId: localDishId, keepMine: true })
+          store.mergeReviews(localDishId,list)
           if (done) done(list)
         })
         return
@@ -316,6 +300,7 @@ function syncDishReviews(localDishId, sort, done) {
 
 // 拉「我的评价」（包含待审核/已通过/已驳回/已隐藏）
 function syncMyReviews(done) {
+  const owner = store.read().remoteUserId
   wx.request({
     url: config.baseUrl + '/api/food/reviews/mine',
     method: 'GET',
@@ -324,7 +309,7 @@ function syncMyReviews(done) {
       if (res.statusCode === 200 && res.data && res.data.code === 'OK') {
         const list = (res.data.data || []).map(r => mapBackendReview(r, { mine: true }))
         finishReviewPhotos(list, () => {
-          store.mergeReviews(list, { replaceMine: true, dropMockDishId: '' })
+          store.saveMine(owner,list)
           if (done) done(list)
         })
         return
@@ -342,10 +327,11 @@ function overviewToMeal(item, opts) {
   const isHost = Boolean(opts && opts.tab === 'hosting')
   const isMember = isHost || Boolean(opts && opts.tab === 'joined')
   const hallId = canteenLocalId(item.canteenId)
-  const windowId = DEFAULT_WINDOW[hallId] || 'crispy'
+  const windowId = (state.windows.find(w=>w.hallId===hallId)||{}).id
   const status = STATUS_MAP[String(item.status || '').toUpperCase()] || 'open'
   const me = { userId: profile.id, name: profile.name, windowId, joinedAt: Date.now() }
   return {
+    hallName:item.canteenName,
     id: item.partyId,
     name: item.title || '饭局',
     startsAt: new Date(item.mealTime).getTime() || Date.now(),
@@ -387,7 +373,7 @@ function importDetail(detail) {
   const localMembers = []
   backendMembers.forEach(bm => {
     const stallId = bm.selectedStallId || (backendWindows.find(w => String(w.userId) === String(bm.userId)) || {}).stallId
-    const windowId = stallId ? stallLocalId(stallId) : (DEFAULT_WINDOW[hallId] || 'crispy')
+    const windowId = stallId ? stallLocalId(stallId) : ((state.windows.find(w=>w.hallId===hallId)||{}).id)
     if (windowIds.indexOf(windowId) < 0) windowIds.push(windowId)
     const isMe = remoteUid && String(bm.userId) === remoteUid
     const viewer = detail.viewer || {}
@@ -407,7 +393,7 @@ function importDetail(detail) {
     const windowId = w.stallId ? stallLocalId(w.stallId) : null
     if (windowId && windowIds.indexOf(windowId) < 0) windowIds.push(windowId)
   })
-  if (!windowIds.length) windowIds.push(DEFAULT_WINDOW[hallId] || 'crispy')
+  if (!windowIds.length) windowIds.push((state.windows.find(w=>w.hallId===hallId)||{}).id)
   const ownerId = detail.owner && detail.owner.userId ? String(detail.owner.userId) : ''
   const status = STATUS_MAP[String(detail.status || '').toUpperCase()] || 'open'
   const sign = detail.sign ? {
@@ -422,6 +408,7 @@ function importDetail(detail) {
     pinnedAt: detail.pin.pinnedAt ? new Date(detail.pin.pinnedAt).getTime() : Date.now()
   } : null
   const meal = {
+    hallName:detail.canteenName,
     id: detail.partyId,
     name: detail.title || '饭局',
     startsAt: new Date(detail.mealTime).getTime() || Date.now(),
@@ -450,7 +437,7 @@ function importDetail(detail) {
 }
 
 module.exports = {
-  buildCreatePayload, buildPoint, buildSendPayload, importOverview, importDetail, importMessages, syncIdentity,
+  syncCatalog, buildCreatePayload, buildPoint, buildSendPayload, importOverview, importDetail, importMessages, syncIdentity,
   syncNotifications, markPopupHandled, markNotificationRead,
   dishBackendId, uploadFoodImage, syncDishReviews, syncMyReviews,
   statusFromBackend, stallIdOfWindow, pointViewToLocal,
